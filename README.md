@@ -42,6 +42,11 @@ Colour is the exception: never hand-edit a generated `colors.*` file. Edit
 - `grim`, `slurp`, `wl-copy`, `notify-send`, `xdg-user-dir`
 - `hyprpicker` (colour picker on Super+Shift+C; Fedora: from the
   `nett00n/hyprland` COPR)
+- Hyprland plugins via `hyprpm`, loaded at login by `hyprpm reload -n`:
+  `hyprfocus` (from `hyprwm/hyprland-plugins`) and `Hyprspace`
+  (`KZDKM/Hyprspace`, workspace overview on Super+Tab / Super+Shift+Tab).
+  Install with `hyprpm add <repo-url>` and `hyprpm enable <name>`; run
+  `hyprpm update` after every Hyprland update or they will not load
 - JetBrains Mono, Noto Sans and Symbols Nerd Font Mono (Waybar and terminals)
 - `breeze-gtk` and `breeze-icon-theme` -- the GTK/Qt widget theme is recoloured
   from the palette rather than replaced (see **Theming**)

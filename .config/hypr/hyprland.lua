@@ -79,6 +79,10 @@ local menu        = "fuzzel"
 -- See https://wiki.hypr.land/configuring/core/autostart/
 
 hl.on("hyprland.start", function ()
+    -- Load the plugins enabled with `hyprpm enable` (hyprfocus, Hyprspace).
+    -- -n posts a notification once they are in; after a Hyprland update run
+    -- `hyprpm update` or they fail to load. Options are in PLUGINS below.
+    hl.exec_cmd("hyprpm reload -n")
     hl.exec_cmd("sh ~/.config/hypr/start-portals.sh")
     hl.exec_cmd("sh ~/.config/hypr/start-panel.sh")
 end)
@@ -361,6 +365,33 @@ hl.gesture({
 ---- KEYBINDINGS ----
 ---------------------
 
+-- Hyprspace overview options (plugin.overview), coloured from the palette.
+-- reservedArea pads the panel below the 28px Waybar so the workspace strip
+-- is not drawn underneath it. Keys: SUPER+TAB, in KEYBINDINGS below.
+-- Guarded: these keys only exist once the plugin is loaded, so applying them
+-- earlier (first parse at login, or Hyprspace not built) is a config error.
+if hl.plugin and hl.plugin.overview then
+hl.config({
+    plugin = {
+        overview = {
+            panelColor                  = theme.bg,
+            panelBorderColor            = theme.accent,
+            panelBorderWidth            = 2,
+            reservedArea                = 28,
+            workspaceActiveBorder       = theme.accent_dim,
+            workspaceInactiveBorder     = theme.border_inactive,
+            workspaceBorderSize         = 2,
+            centerAligned               = true,
+            autoDrag                    = true,
+            switchOnDrop                = false,
+            exitOnSwitch                = true,
+            showNewWorkspace            = true,
+            showEmptyWorkspace          = true,
+        },
+    },
+})
+end
+
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"))
@@ -428,6 +459,19 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Hyprspace workspace overview (plugin, loaded by `hyprpm reload` at start).
+-- Click a workspace to go there, drag a window onto one to move it, Escape
+-- or a plain click closes. The guard keeps the keys harmless if the plugin
+-- failed to load, e.g. after a Hyprland update before `hyprpm update`.
+local function overview(arg)
+    return function()
+        local ov = hl.plugin and hl.plugin.overview
+        if ov then ov.toggle(arg) end
+    end
+end
+hl.bind(mainMod .. " + TAB",         overview(),      { description = "Workspace overview" })
+hl.bind(mainMod .. " + SHIFT + TAB", overview("all"), { description = "Workspace overview, all monitors" })
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
