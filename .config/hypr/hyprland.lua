@@ -372,6 +372,9 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("python3 ~/.config/hypr/conne
 -- Clipboard history, served by the `wl-paste --watch cliphist store`
 -- watcher started in start-panel.sh. SUPER+V is already float-toggle.
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu --prompt 'Clipboard: ' | cliphist decode | wl-copy"))
+-- Colour picker: click any pixel, its hex is copied to the clipboard (-a)
+-- and shown in a notification (-n, via swaync). Escape cancels.
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a -n"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind("Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh region"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh full"))
