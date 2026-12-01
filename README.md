@@ -80,7 +80,8 @@ link colours. Renderers read only those mappings, never palette keys, so adding
 a theme is a data change rather than a code change. `theme-apply` refuses to run
 if a mapping points at a colour that does not exist.
 
-Saved palettes: `palette-akane.toml` (current), `palette-kanagawa.toml`,
+Saved palettes: `palette-osaka-jade.toml` (current), `palette-solitude.toml`,
+`palette-aetheria.toml`, `palette-akane.toml`, `palette-kanagawa.toml`,
 `palette-catppuccin-mocha.toml`. Switch with:
 
 ```sh
@@ -90,8 +91,8 @@ cp ~/.config/theme/palette-<name>.toml ~/.config/theme/palette.toml && theme-app
 Two details worth knowing. **GTK is Breeze-shaped but palette-coloured**: the
 Breeze GTK theme references ~86 `@*_breeze` variables it never defines (upstream
 they come from `colorreload-gtk-module` reading the KDE scheme), so we generate
-them instead -- which is why GTK follows the palette with no Catppuccin or Akane
-GTK package installed. Run `theme-apply --check` after a `breeze-gtk` update.
+them instead -- which is why GTK follows the palette with no Catppuccin or Osaka
+Jade GTK package installed. Run `theme-apply --check` after a `breeze-gtk` update.
 **Qt reads `kdeglobals`, not the `.colors` file**: `ColorScheme=` is only a
 label, so applying a scheme means merging its `[Colors:*]` blocks into
 `kdeglobals`, which `theme-apply` does.
@@ -103,15 +104,20 @@ without `hypr/theme.lua`.
 ## Hardware settings
 
 Appearance is driven entirely by `.config/theme/palette.toml` (see **Theming**
-below). The current palette is **Akane**, ported from
-[omarchy-akane-theme](https://github.com/Grenish/omarchy-akane-theme): vermillion
-accents on dusk navy, with a warm foreground rather than grey. Waybar follows
+below). The current palette is **Osaka Jade**, ported from
+[omarchy-osaka-jade-theme](https://github.com/omacom/omarchy-osaka-jade-theme):
+a sage-jade accent on deep green-black, with warm parchment text rather than
+grey. Waybar follows
 omarchy's flat language -- no pills, solid ground, separation by margin.
 Keyboard layouts, shortcuts, monitor assignments and existing panel actions are preserved.
 
 The wallpaper `.config/hypr/wallpapers/material-you.jpg` comes from
 [HyprYou](https://github.com/koeqaife/hyprland-material-you), whose license is
 saved in `THIRD_PARTY/HyprYou-LICENSE`. The original Orbital wallpaper is retained.
+`.config/hypr/wallpapers/osaka-jade-glowing-city.jpg` is upstream Osaka Jade's
+"Glowing City" background, converted from `.webp` because this system's
+`gdk-pixbuf` has no WebP loader; its MIT notice is in
+`THIRD_PARTY/OsakaJade-LICENSE`.
 `swaybg` displays the wallpaper at login (system executable or `~/.local/bin/swaybg`).
 
 Hyprland starts the panel script automatically at login. The script keeps one

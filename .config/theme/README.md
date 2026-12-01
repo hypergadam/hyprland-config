@@ -126,22 +126,33 @@ required; `theme-apply` refuses to run if any are missing.
 
 ## Current theme
 
-**Akane** (茜, madder red) -- ported from
-[Grenish/omarchy-akane-theme](https://github.com/Grenish/omarchy-akane-theme)
-at commit `bfe2285`. Colours are taken verbatim from upstream `colors.toml`,
-and the ANSI block from upstream `alacritty.toml`, so the port is faithful
-rather than approximated. Vermillion torii (`#e15a48`) on dusk navy
-(`#12101c`), with warm sunset foreground (`#f0c4a8`) instead of grey. The
-`ee`/`aa` opacities reproduce upstream's exact border rgba values.
+**Osaka Jade** -- ported from
+[omacom/omarchy-osaka-jade-theme](https://github.com/omacom/omarchy-osaka-jade-theme)
+at commit `bc18781`, the version Omarchy shipped before Jade Horse replaced it.
+Colours are taken verbatim from upstream `colors.toml`. Deep green-black ground
+(`#111c18`), one sage-jade accent (`#509475`), warm parchment foreground
+(`#C1C497`). Four values have no key in that `colors.toml` and come from the
+ancestor repo it was cut from,
+[Justikun/omarchy-osaka-jade-theme](https://github.com/Justikun/omarchy-osaka-jade-theme):
+the brighter active border (`#71CEAD`), the cursor (`#D7C995`), and ANSI slots
+7 and 15 -- so the sixteen terminal slots stay verbatim, slot 15 included,
+which upstream really does set to a green (`#9EEBB3`) rather than a white.
 
-Upstream also specifies `Yaru-red` icons. We stay on `breeze-dark` instead:
+Upstream also specifies `Yaru-sage` icons. We stay on `breeze-dark` as always:
 Breeze icons are stylesheet-driven and inherit the KDE accent, so folders
-already render in Akane vermillion. `yaru-icon-theme` is packaged in Fedora if
-you want the literal upstream icon set.
+already render in jade. `yaru-icon-theme` is packaged in Fedora if you want
+the literal upstream icon set.
+
+Upstream's Neovim (bamboo.nvim) and VS Code (Ocean Green) recommendations and
+its `1-glowing-city.mp4` theme intro are outside what this palette drives, and
+are not ported.
 
 ## Saved palettes
 
-    palette-akane.toml             Akane (current)
+    palette-osaka-jade.toml        Osaka Jade (current)
+    palette-solitude.toml          Solitude
+    palette-aetheria.toml          Aetheria
+    palette-akane.toml             Akane
     palette-kanagawa.toml          Kanagawa
     palette-catppuccin-mocha.toml  Catppuccin Mocha
 

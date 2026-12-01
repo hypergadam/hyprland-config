@@ -4,38 +4,38 @@ name = "Palette"
 author = "theme-apply"
 
 [colors]
-foreground    = "#cacccc"
-background    = "#101315"
-cursor_bg     = "#cacccc"
-cursor_fg     = "#101315"
-cursor_border = "#798186"
-selection_fg  = "#cacccc"
-selection_bg  = "#2c2c2d"
-scrollbar_thumb = "#212121"
-split         = "#212121"
-ansi    = ["#101315", "#565d60", "#9fa5a9", "#d9dbdc", "#798186", "#aeaeae", "#707070", "#cbc2be"]
-brights = ["#4b4e55", "#de6145", "#343d41", "#c9c2b4", "#5d6367", "#9a9a9a", "#707070", "#a5aeb4"]
+foreground    = "#C1C497"
+background    = "#111c18"
+cursor_bg     = "#D7C995"
+cursor_fg     = "#111c18"
+cursor_border = "#509475"
+selection_fg  = "#C1C497"
+selection_bg  = "#32473B"
+scrollbar_thumb = "#23372B"
+split         = "#32473B"
+ansi    = ["#23372B", "#FF5345", "#549e6a", "#459451", "#509475", "#D2689C", "#2DD5B7", "#F6F5DD"]
+brights = ["#53685B", "#db9f9c", "#63b07a", "#E5C736", "#ACD4CF", "#75bbb3", "#8CD3CB", "#9EEBB3"]
 
 [colors.tab_bar]
-background = "#0c0e10"
+background = "#0c1512"
 
 [colors.tab_bar.active_tab]
-bg_color = "#101315"
-fg_color = "#798186"
+bg_color = "#111c18"
+fg_color = "#509475"
 intensity = "Bold"
 
 [colors.tab_bar.inactive_tab]
-bg_color = "#0c0e10"
-fg_color = "#949494"
+bg_color = "#0c1512"
+fg_color = "#81B8A8"
 
 [colors.tab_bar.inactive_tab_hover]
-bg_color = "#212121"
-fg_color = "#cacccc"
+bg_color = "#23372B"
+fg_color = "#C1C497"
 
 [colors.tab_bar.new_tab]
-bg_color = "#0c0e10"
-fg_color = "#949494"
+bg_color = "#0c1512"
+fg_color = "#81B8A8"
 
 [colors.tab_bar.new_tab_hover]
-bg_color = "#212121"
-fg_color = "#cacccc"
+bg_color = "#23372B"
+fg_color = "#C1C497"

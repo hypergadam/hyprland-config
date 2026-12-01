@@ -1,0 +1,127 @@
+# ============================================================================
+# Single source of truth for desktop colour.
+#
+# Nothing else should contain a raw hex value. Edit this file, run
+# `theme-apply`, and every component is regenerated.
+#
+#   palette   the raw named colours of the theme. Swap this block (and the
+#             three mapping blocks below) to change theme wholesale.
+#   roles     semantic UI names -> palette keys
+#   terminal  the 16 ANSI slots -> palette keys
+#   extra     odds and ends that aren't surfaces
+#
+# Renderers only ever read roles/terminal/extra, never palette keys directly,
+# so any palette works as long as the three mapping blocks are filled in.
+# ============================================================================
+
+name = "Osaka Jade"
+wallpaper = "osaka-jade-glowing-city.jpg"   # upstream BG1, "Glowing City"
+
+# --- Osaka Jade -- deep green-black ground, sage-jade accent, warm parchment
+# text. Palette verbatim from the upstream theme:
+# github.com/omacom/omarchy-osaka-jade-theme (colors.toml) -- the version
+# Omarchy shipped. Four values have no entry in that colors.toml and are taken
+# from the ancestor repo it was cut from,
+# github.com/Justikun/omarchy-osaka-jade-theme: the bright border, the cursor,
+# and ANSI slots 7 and 15 (marked below).
+[palette]
+accent             = "#509475"   # the sage-jade accent
+border_bright      = "#71CEAD"   # Justikun hyprland.conf col.active_border
+selection          = "#32473B"
+muted              = "#53685B"
+
+background         = "#111c18"
+dark_background    = "#0c1512"
+darker_background  = "#090f0d"
+lighter_background = "#23372B"
+
+foreground         = "#C1C497"   # warm parchment
+dark_foreground    = "#81B8A8"
+light_foreground   = "#D6D5BC"
+bright_foreground  = "#F7E8B2"
+
+red                = "#FF5345"
+yellow             = "#459451"
+orange             = "#a2734b"
+green              = "#549e6a"
+cyan               = "#2DD5B7"
+blue               = "#509475"
+magenta            = "#D2689C"
+brown              = "#513925"
+
+bright_red         = "#db9f9c"
+bright_yellow      = "#E5C736"
+bright_green       = "#63b07a"
+bright_cyan        = "#8CD3CB"
+bright_blue        = "#ACD4CF"
+bright_magenta     = "#75bbb3"
+
+# ANSI slots 7 and 15 have no key in the shipped colors.toml. Both come from
+# Justikun's alacritty.toml/kitty.conf, kept as their own values so the 16
+# slots stay verbatim -- slot 15 really is a green upstream, not a white.
+ansi_white         = "#F6F5DD"   # color7
+ansi_bright_white  = "#9EEBB3"   # color15
+
+cursor_color       = "#D7C995"   # Justikun kitty.conf `cursor`
+
+# --- Semantic UI roles ------------------------------------------------------
+# The shipped theme carries no hyprland.conf, so Omarchy draws borders from
+# `accent` alone. Rendered here as the two-stop gradient this config uses,
+# closing on the brighter jade the ancestor repo set as its active border.
+[roles]
+accent           = "accent"              # borders, active workspace, launcher
+accent_dim       = "border_bright"       # second gradient stop; hover states
+accent_text      = "darker_background"   # text drawn ON an accent fill
+
+bg               = "background"
+bg_dim           = "dark_background"
+bg_deep          = "darker_background"
+bg_raised        = "lighter_background"
+bg_selected      = "selection"
+
+fg               = "foreground"
+fg_muted         = "dark_foreground"
+fg_disabled      = "muted"
+outline          = "selection"            # visible edge: cards, bar, boxes
+outline_inactive = "lighter_background"   # one step back: unfocused edges
+
+# Jade pulls yellow and green close together (#459451 / #549e6a), so `warning`
+# takes the theme's one bright gold instead of its ANSI yellow; the terminal
+# block below keeps that slot verbatim.
+error            = "red"
+warning          = "bright_yellow"
+success          = "green"
+info             = "cyan"
+
+# --- Terminal: the 16 ANSI slots (verbatim from Justikun kitty.conf) --------
+[terminal]
+black          = "lighter_background"  # color0
+red            = "red"                 # color1
+green          = "green"               # color2
+yellow         = "yellow"              # color3
+blue           = "blue"                # color4
+magenta        = "magenta"             # color5
+cyan           = "cyan"                # color6
+white          = "ansi_white"          # color7
+bright_black   = "muted"               # color8
+bright_red     = "bright_red"          # color9
+bright_green   = "bright_green"        # color10
+bright_yellow  = "bright_yellow"       # color11
+bright_blue    = "bright_blue"         # color12
+bright_magenta = "bright_magenta"      # color13
+bright_cyan    = "bright_cyan"         # color14
+bright_white   = "ansi_bright_white"   # color15
+
+# --- Everything else --------------------------------------------------------
+[extra]
+cursor       = "cursor_color"   # upstream cursor = #D7C995
+link_visited = "magenta"
+
+# --- Per-surface opacity ----------------------------------------------------
+# Upstream sets its borders with opaque rgb(), so both borders take ff.
+[opacity]
+border_active   = "ff"
+border_inactive = "ff"
+panel           = "f2"
+launcher        = "fa"
+terminal        = 0.95
