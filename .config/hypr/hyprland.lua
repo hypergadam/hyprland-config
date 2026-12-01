@@ -409,6 +409,13 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a -n"), { descri
 -- Cheat sheet of every bind, read live from Hyprland. Keep a `description`
 -- on each hl.bind: that text is what keybinds.sh lists.
 hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd("sh ~/.config/hypr/night-light.sh"), { description = "Night light toggle" })
+-- Theme switcher: pick a saved palette, theme-apply recolours everything.
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("sh ~/.config/hypr/theme-menu.sh"), { description = "Theme switcher" })
+-- Keep awake: holds an idle inhibitor so hypridle's auto-lock/blank pause.
+-- Also a click on the eye icon in Waybar.
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("sh ~/.config/hypr/keep-awake.sh"), { description = "Keep awake toggle (pause auto-lock)" })
+-- Window switcher: all windows, most recent first; Enter = previous window.
+hl.bind("ALT + TAB", hl.dsp.exec_cmd("sh ~/.config/hypr/window-switcher.sh"), { description = "Window switcher" })
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("sh ~/.config/hypr/keybinds.sh"), { description = "Keybind cheat sheet" })
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Fullscreen toggle" })
 hl.bind("Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh region"), { description = "Screenshot: region" })

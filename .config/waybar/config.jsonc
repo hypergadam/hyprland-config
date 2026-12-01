@@ -34,6 +34,7 @@
       "network",
       "bluetooth",
       "battery",
+      "custom/keep-awake",
       "custom/notifications",
       "tray",
       "custom/power"
@@ -118,6 +119,13 @@
       "format-charging": "󰂄  {capacity}%",
       "format-full": "󰁹  {capacity}%",
       "tooltip-format": "{capacity}% · {timeTo}"
+    },
+    "custom/keep-awake": {
+      "exec": "sh ~/.config/hypr/keep-awake.sh status",
+      "return-type": "json",
+      "signal": 10,
+      "interval": "once",
+      "on-click": "sh ~/.config/hypr/keep-awake.sh"
     },
     "custom/notifications": {
       "format": "󰂚",
@@ -232,6 +240,7 @@
       "network",
       "bluetooth",
       "battery",
+      "custom/keep-awake",
       "custom/notifications",
       "tray",
       "custom/power"
@@ -316,6 +325,13 @@
       "format-charging": "󰂄  {capacity}%",
       "format-full": "󰁹  {capacity}%",
       "tooltip-format": "{capacity}% · {timeTo}"
+    },
+    "custom/keep-awake": {
+      "exec": "sh ~/.config/hypr/keep-awake.sh status",
+      "return-type": "json",
+      "signal": 10,
+      "interval": "once",
+      "on-click": "sh ~/.config/hypr/keep-awake.sh"
     },
     "custom/notifications": {
       "format": "󰂚",

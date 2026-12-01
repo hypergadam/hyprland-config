@@ -1035,6 +1035,18 @@ def reload_all(t: Theme) -> None:
 
     results.append(("swaync", run(["swaync-client", "--reload-css"])))
 
+    # swayosd-server reads its style.css (which imports swaync/colors.css)
+    # only at start and has no reload signal, so restart it, detached, if it
+    # was running.
+    if run(["pkill", "-x", "swayosd-server"]):
+        log = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "hypr-panel/swayosd-server.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.Popen(["swayosd-server"], stdout=open(log, "a"), stderr=subprocess.STDOUT,
+                         stdin=subprocess.DEVNULL, start_new_session=True)
+        results.append(("swayosd", True))
+    else:
+        results.append(("swayosd", False))
+
     if t.wallpaper:
         results.append(("wallpaper", run(["systemctl", "--user", "restart",
                                           "hypr-wallpaper.service"])))

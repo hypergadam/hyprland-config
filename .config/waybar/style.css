@@ -80,6 +80,11 @@ window#waybar {
 #network.disconnected { color: @error; }
 
 #custom-notifications { color: @bar_value; margin: 0 7px; }
+
+/* keep-awake: dim eye when off, accent when auto-lock is paused */
+#custom-keep-awake { color: @bar_value; margin: 0 7px; }
+#custom-keep-awake.on { color: @accent; }
+#custom-keep-awake:hover { color: @fg; }
 #custom-notifications:hover { color: @accent; }
 
 #tray { margin: 0 8px; }

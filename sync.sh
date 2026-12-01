@@ -31,6 +31,9 @@ set -- \
     hypr/keybinds.sh \
     hypr/night-light.sh \
     hypr/hyprsunset.conf \
+    hypr/theme-menu.sh \
+    hypr/keep-awake.sh \
+    hypr/window-switcher.sh \
     \
     `# ---- theme system (SOURCE of truth) ----` \
     theme/palette.toml \
