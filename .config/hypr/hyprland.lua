@@ -394,71 +394,76 @@ end
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("blueman-manager"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"), { description = "Notification centre" })
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("blueman-manager"), { description = "Bluetooth manager" })
 -- Lock and blank the displays. See hypr/lock.sh; it routes through
 -- loginctl so Super+L, suspend and idle all lock the same way.
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("sh ~/.config/hypr/lock.sh"))
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("python3 ~/.config/hypr/connections.py"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("sh ~/.config/hypr/lock.sh"), { description = "Lock screen" })
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("python3 ~/.config/hypr/connections.py"), { description = "Network connections" })
 -- Clipboard history, served by the `wl-paste --watch cliphist store`
 -- watcher started in start-panel.sh. SUPER+V is already float-toggle.
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu --prompt 'Clipboard: ' | cliphist decode | wl-copy"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu --prompt 'Clipboard: ' | cliphist decode | wl-copy"), { description = "Clipboard history" })
 -- Colour picker: click any pixel, its hex is copied to the clipboard (-a)
 -- and shown in a notification (-n, via swaync). Escape cancels.
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a -n"))
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-hl.bind("Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh region"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh full"))
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a -n"), { description = "Colour picker (copies hex)" })
+-- Cheat sheet of every bind, read live from Hyprland. Keep a `description`
+-- on each hl.bind: that text is what keybinds.sh lists.
+hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd("sh ~/.config/hypr/night-light.sh"), { description = "Night light toggle" })
+hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("sh ~/.config/hypr/keybinds.sh"), { description = "Keybind cheat sheet" })
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Fullscreen toggle" })
+hl.bind("Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh region"), { description = "Screenshot: region" })
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh full"), { description = "Screenshot: full screen" })
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh edit"), { description = "Screenshot: region, then edit (Satty)" })
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
+local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Close window" })
 -- closeWindowBind:set_enabled(false)
 -- Power menu, not a bare exit: power-menu.sh offers sleep/restart/shut down
 -- and confirms the destructive two. The old bind called `hyprshutdown`,
 -- which is not installed here, so it always hit its fallback and killed
 -- the session on a single keypress.
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("sh ~/.config/hypr/power-menu.sh"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("sh ~/.config/hypr/power-menu.sh"), { description = "Power menu" })
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "File manager" })
+hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Float / tile toggle" })
+hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu), { description = "App launcher" })
+hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Pseudo-tile" })
+hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"), { description = "Toggle split direction" })    -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }), { description = "Focus left" })
+hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { description = "Focus right" })
+hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }), { description = "Focus up" })
+hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }), { description = "Focus down" })
 
 -- Resize the active window. relative = true makes x/y a delta; without it the
 -- dispatcher reads them as an absolute size and errors with "Invalid size".
 local resizeStep = 60
-hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.resize({ x = -resizeStep, y = 0, relative = true }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.resize({ x =  resizeStep, y = 0, relative = true }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.resize({ x = 0, y = -resizeStep, relative = true }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.resize({ x = 0, y =  resizeStep, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.resize({ x = -resizeStep, y = 0, relative = true }), { description = "Resize: narrower", repeating = true })
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.resize({ x =  resizeStep, y = 0, relative = true }), { description = "Resize: wider", repeating = true })
+hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.resize({ x = 0, y = -resizeStep, relative = true }), { description = "Resize: shorter", repeating = true })
+hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.resize({ x = 0, y =  resizeStep, relative = true }), { description = "Resize: taller", repeating = true })
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = tostring(i % 10) -- 10 maps to key 0
     local workspace = tostring(i)
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = workspace }))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = workspace }))
+    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = workspace }),   { description = "Go to workspace " .. workspace })
+    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = workspace }), { description = "Move window to workspace " .. workspace })
 end
 
 -- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"), { description = "Scratchpad toggle" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Move window to scratchpad" })
 
 -- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace (scroll)" })
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }), { description = "Previous workspace (scroll)" })
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { description = "Move window (drag)", mouse = true })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { description = "Resize window (drag)", mouse = true })
 
 -- Hyprspace workspace overview (plugin, loaded by `hyprpm reload` at start).
 -- Click a workspace to go there, drag a window onto one to move it, Escape
@@ -474,33 +479,41 @@ hl.bind(mainMod .. " + TAB",         overview(),      { description = "Workspace
 hl.bind(mainMod .. " + SHIFT + TAB", overview("all"), { description = "Workspace overview, all monitors" })
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
+-- Volume goes through swayosd-client, which changes it AND shows the on-screen
+-- bar (swayosd-server, started in start-panel.sh). The bar appears on the
+-- focused monitor only. The 100% ceiling that wpctl's -l 1 gave is
+-- max_volume in swayosd/config.toml, repeated here per call.
+local osd = [[swayosd-client --monitor "$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')" ]]
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(osd .. "--max-volume 100 --output-volume raise"), { description = "Volume up", locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(osd .. "--output-volume lower"),                    { description = "Volume down", locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(osd .. "--output-volume mute-toggle"),              { description = "Mute", locked = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(osd .. "--input-volume mute-toggle"),               { description = "Mute microphone", locked = true })
+-- Caps Lock indicator. non_consuming lets the key still reach the keyboard;
+-- release = true reads the LED after it has toggled.
+hl.bind("Caps_Lock", hl.dsp.exec_cmd(osd .. "--caps-lock"), { description = "Caps Lock indicator", release = true, non_consuming = true, locked = true })
 local brightness = "sh ~/.config/hypr/brightness.sh "
 -- brightness.sh drives the laptop panel and any DDC/CI monitor alike, acting on
 -- the focused output. SUPER+ALT+arrows are the way in when the Fn keys stay
 -- silent; add SHIFT to move every display together.
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd(brightness .. "up"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd(brightness .. "down"), { locked = true, repeating = true })
-hl.bind(mainMod .. " + ALT + up",           hl.dsp.exec_cmd(brightness .. "up"),       { repeating = true })
-hl.bind(mainMod .. " + ALT + down",         hl.dsp.exec_cmd(brightness .. "down"),     { repeating = true })
-hl.bind(mainMod .. " + ALT + SHIFT + up",   hl.dsp.exec_cmd(brightness .. "all up"),   { repeating = true })
-hl.bind(mainMod .. " + ALT + SHIFT + down", hl.dsp.exec_cmd(brightness .. "all down"), { repeating = true })
+hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd(brightness .. "up"),   { description = "Brightness up", locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd(brightness .. "down"), { description = "Brightness down", locked = true, repeating = true })
+hl.bind(mainMod .. " + ALT + up",           hl.dsp.exec_cmd(brightness .. "up"),       { description = "Brightness up (focused screen)", repeating = true })
+hl.bind(mainMod .. " + ALT + down",         hl.dsp.exec_cmd(brightness .. "down"),     { description = "Brightness down (focused screen)", repeating = true })
+hl.bind(mainMod .. " + ALT + SHIFT + up",   hl.dsp.exec_cmd(brightness .. "all up"),   { description = "Brightness up (all screens)", repeating = true })
+hl.bind(mainMod .. " + ALT + SHIFT + down", hl.dsp.exec_cmd(brightness .. "all down"), { description = "Brightness down (all screens)", repeating = true })
 
 -- Lid switch. "on" is the lid CLOSING, "off" is it opening. locked = true so
 -- these still fire with hyprlock up, which is the usual way the lid gets shut.
 -- lid.sh no-ops when undocked so logind's suspend-on-lid-close stays in charge.
 local lid = "sh ~/.config/hypr/lid.sh "
-hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd(lid .. "close"), { locked = true })
-hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd(lid .. "open"),  { locked = true })
+hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd(lid .. "close"), { description = "Lid closed", locked = true })
+hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd(lid .. "open"),  { description = "Lid opened", locked = true })
 
 -- Requires playerctl
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { description = "Media: next", locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: play/pause", locked = true })
+hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { description = "Media: play/pause", locked = true })
+hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { description = "Media: previous", locked = true })
 
 
 --------------------------------
@@ -515,6 +528,15 @@ hl.window_rule({
     name = "orbital-connections",
     match = { class = "^local[.]orbital[.]Connections$" },
     float = true,
+})
+
+-- Satty (Super+Print screenshot editor) floats centred instead of tiling,
+-- so annotating a capture does not reshuffle the windows being captured.
+hl.window_rule({
+    name = "satty-float",
+    match = { class = "^com[.]gabm[.]satty$" },
+    float = true,
+    center = true,
 })
 
 -- Toolbox's XWayland tray placement can put its window beyond the left display.

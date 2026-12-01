@@ -1,0 +1,59 @@
+/* SwayOSD: volume / brightness / caps-lock bar.
+ *
+ * Colours are not written here. They come from swaync/colors.css, which
+ * theme-apply generates from ~/.config/theme/palette.toml, so switching
+ * palettes recolours this bar too. GTK 4 reads the custom properties that
+ * file declares on :root. */
+@import url("../swaync/colors.css");
+
+window#osd {
+  border-radius: 14px;
+  border: 2px solid var(--outline);
+  background: alpha(var(--bg), 0.94);
+}
+
+window#osd #container {
+  margin: 14px 18px;
+}
+
+window#osd image,
+window#osd label {
+  color: var(--fg);
+}
+
+window#osd progressbar:disabled,
+window#osd image:disabled {
+  opacity: 0.45;
+}
+
+window#osd progressbar,
+window#osd segmentedprogress {
+  min-height: 8px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+}
+
+window#osd trough,
+window#osd segment {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: var(--bg-raised);
+}
+
+window#osd progress,
+window#osd segment.active {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: var(--accent-dim);
+}
+
+window#osd segment {
+  margin-left: 8px;
+}
+
+window#osd segment:first-child {
+  margin-left: 0;
+}

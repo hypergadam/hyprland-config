@@ -42,6 +42,11 @@ Colour is the exception: never hand-edit a generated `colors.*` file. Edit
 - `grim`, `slurp`, `wl-copy`, `notify-send`, `xdg-user-dir`
 - `hyprpicker` (colour picker on Super+Shift+C; Fedora: from the
   `nett00n/hyprland` COPR)
+- `swayosd` (on-screen volume / brightness / caps-lock bar, themed from the
+  palette via `swaync/colors.css`), `satty` (screenshot editor on
+  Super+Print), `hyprsunset` (night light 20:00-7:00, toggle Super+Alt+N),
+  `jq` (keybind cheat sheet on Super+/) -- all from Fedora / the
+  `nett00n/hyprland` COPR
 - Hyprland plugins via `hyprpm`, loaded at login by `hyprpm reload -n`:
   `hyprfocus` (from `hyprwm/hyprland-plugins`) and `Hyprspace`
   (`KZDKM/Hyprspace`, workspace overview on Super+Tab / Super+Shift+Tab).

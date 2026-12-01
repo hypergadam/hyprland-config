@@ -28,6 +28,9 @@ set -- \
     hypr/screen-blank.sh \
     hypr/lid.sh \
     hypr/hypridle.conf \
+    hypr/keybinds.sh \
+    hypr/night-light.sh \
+    hypr/hyprsunset.conf \
     \
     `# ---- theme system (SOURCE of truth) ----` \
     theme/palette.toml \
@@ -63,6 +66,8 @@ set -- \
     fuzzel/fuzzel.ini \
     swaync/config.json \
     swaync/style.css \
+    swayosd/config.toml \
+    swayosd/style.css \
     \
     `# ---- terminals ----` \
     wezterm/wezterm.lua \

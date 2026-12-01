@@ -1,0 +1,12 @@
+# SwayOSD server settings. Started by hypr/start-panel.sh.
+[server]
+style = "~/.config/swayosd/style.css"
+
+# Same ceiling the old wpctl binds used (-l 1): never past 100%.
+max_volume = 100
+
+# brightness.sh keeps its own 5% floor; this matches it.
+min_brightness = 5
+
+show_percentage = true
+duration = 1200

@@ -110,11 +110,25 @@ clamp() {
 focused_monitor() { hyprctl monitors -j | jq -r '[.[] | select(.focused)][0].name // empty'; }
 all_monitors()    { hyprctl monitors -j | jq -r '.[].name'; }
 
+# Show the level as a SwayOSD bar on the monitor that changed (all of them for
+# "all"), the same bar the volume keys use. swayosd's own --brightness is not
+# used to *set* it: it only drives sysfs backlights, not DDC monitors. Falls
+# back to a notification if swayosd-server is not running.
 announce() {
-    notify-send -a brightness -u low -t 1500 \
-        -h string:x-canonical-private-synchronous:brightness \
-        -h "int:value:$2" -i display-brightness-symbolic \
-        "Brightness" "$1 — ${2}%" 2>/dev/null || true
+    if pgrep -u "$(id -u)" -x swayosd-server >/dev/null 2>&1; then
+        _fraction=$(awk -v p="$2" 'BEGIN { printf "%.2f", p / 100 }')
+        if [ "$1" = "All displays" ]; then _where=
+        else _where="--monitor=$1"
+        fi
+        swayosd-client $_where --custom-progress "$_fraction" \
+            --custom-progress-text "${2}%" \
+            --custom-icon display-brightness-symbolic >/dev/null 2>&1 || true
+    else
+        notify-send -a brightness -u low -t 1500 \
+            -h string:x-canonical-private-synchronous:brightness \
+            -h "int:value:$2" -i display-brightness-symbolic \
+            "Brightness" "$1 — ${2}%" 2>/dev/null || true
+    fi
     pkill -RTMIN+"$waybar_signal" waybar 2>/dev/null || true
 }
 

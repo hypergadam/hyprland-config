@@ -26,6 +26,28 @@ case "${1:-region}" in
             exit 1
         fi
         ;;
+    edit)
+        # Region straight into the Satty editor: draw arrows, boxes, text,
+        # blur. Enter copies the result to the clipboard and saves it to
+        # $file, then closes; Ctrl+S saves too; Escape closes without saving.
+        if ! command -v satty >/dev/null 2>&1; then
+            notify-send "Screenshot editor missing" "Install it: sudo dnf install satty"
+            exit 1
+        fi
+        selection="$(slurp)" || exit 0
+        grim -g "$selection" - | satty --filename - \
+            --output-filename "$file" \
+            --copy-command wl-copy \
+            --actions-on-enter save-to-clipboard \
+            --save-after-copy \
+            --early-exit \
+            --init-tool arrow \
+            --disable-notifications
+        if [ -f "$file" ]; then
+            notify-send "Screenshot saved and copied" "$file"
+        fi
+        exit 0
+        ;;
     *) exit 2 ;;
 esac
 

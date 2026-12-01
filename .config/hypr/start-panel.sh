@@ -30,6 +30,11 @@ start_waybar() (
 ) 9>"$panel_state/waybar-supervisor.lock"
 
 start_panel_app swaync
+# On-screen bars for volume, brightness and caps lock (swayosd-client calls
+# from hyprland.lua and brightness.sh). Styled from swayosd/style.css.
+start_panel_app swayosd-server
+# Night light. Schedule lives in hypr/hyprsunset.conf; Super+Alt+N toggles it.
+start_panel_app hyprsunset
 
 # Clipboard-history watcher backing SUPER+SHIFT+V. start_panel_app's pgrep -x
 # guard matches on "wl-paste", so this starts at most one watcher per session
