@@ -37,4 +37,20 @@ config.audible_bell = "Disabled"
 config.check_for_updates = false
 config.warn_about_missing_glyphs = false
 
+-- Run under XWayland instead of native Wayland. Native Wayland WezTerm gets
+-- killed by Hyprland when the lock screen blanks the displays: HDMI drops,
+-- the window moves to eDP-1 (scale 1.2), WezTerm submits a buffer size that
+-- is invalid at that fractional scale ("Protocol error 2 on wl_surface"),
+-- and Hyprland disconnects it. XWayland windows are scaled by Hyprland, so
+-- WezTerm never sees the fractional scale and survives Super+L.
+config.enable_wayland = false
+
+-- Hyprland sets xwayland.force_zero_scaling, so XWayland windows are not
+-- upscaled on the 1.2-scale laptop panel. Give WezTerm that scale as DPI
+-- (96 * 1.2) so text stays the same size it was under native Wayland.
+config.dpi_by_screen = {
+    ["eDP-1"]    = 115.2,
+    ["HDMI-A-1"] = 96,
+}
+
 return config
