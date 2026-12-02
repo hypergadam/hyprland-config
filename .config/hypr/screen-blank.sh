@@ -6,21 +6,44 @@
 # always paired on the same code path, instead of lock.sh blanking and
 # nothing ever explicitly turning the panels back on.
 #
-# Why the flag file: dpms-on is not free on this machine. It triggers a full
-# modeset on amdgpu that takes ~25s to settle and briefly drops outputs from
-# `hyprctl monitors` entirely. Running it on every keypress would flicker the
-# desktop constantly, so "on" is a no-op unless we were the ones who blanked.
+# The flag file records what was blanked (and the old DDC brightness) so that
+# "on" restores exactly that, and is a no-op on an ordinary keypress when
+# nothing was blanked.
 set -eu
 
 FLAG="${XDG_RUNTIME_DIR:-/tmp}/hypr-screens-blanked"
 
-dpms() { hyprctl dispatch "hl.dsp.dpms({ action = \"$1\" })" >/dev/null; }
+# Why external monitors are dimmed over DDC instead of DPMS-off: putting the
+# AOC to sleep makes it drop HDMI hotplug, so HDMI-A-1 vanishes and comes
+# back ~2s later. Every window on it gets shuffled to eDP-1 and back, which
+# killed WezTerm (both its X11 and Wayland frontends) and then crashed the
+# wezterm mux server on reattach, losing the shells. The reconnect also
+# counted as "activity", so hypridle woke the screens and looped. Backlight
+# 0 over DDC looks dark but keeps the link up, so nothing gets disconnected.
+# The laptop panel cannot hotplug, so it still gets a real DPMS off.
 
-# Names of outputs currently reporting dpmsStatus: 0.
-dark_outputs() {
+dpms() { hyprctl dispatch "hl.dsp.dpms({ action = \"$1\", monitor = \"$2\" })" >/dev/null; }
+
+# "<connector> <i2c bus>" for every connected external output with DDC.
+external_ddc() {
+    for d in /sys/class/drm/card*-*; do
+        conn=${d##*/card[0-9]-}
+        case "$conn" in eDP-*|LVDS-*|DSI-*) continue ;; esac
+        [ "$(cat "$d/status" 2>/dev/null)" = connected ] || continue
+        bus=$(readlink "$d/ddc" 2>/dev/null) || continue
+        echo "$conn ${bus##*i2c-}"
+    done
+}
+
+internal_outputs() {
+    hyprctl monitors | awk '/^Monitor (eDP|LVDS|DSI)-/ { print $2 }'
+}
+
+# Names of internal outputs currently reporting dpmsStatus: 0.
+dark_internal() {
     hyprctl monitors all | awk '
         /^Monitor /     { name = $2 }
-        /dpmsStatus: 0/ { print name }'
+        /dpmsStatus: 0/ && name ~ /^(eDP|LVDS|DSI)-/ { print name }'
 }
 
 case "${1:-}" in
@@ -43,27 +66,40 @@ off)
         done
     fi
     pidof hyprlock >/dev/null 2>&1 || exit 0
+    [ -e "$FLAG" ] && exit 0
     : > "$FLAG"
-    dpms off
+
+    for m in $(internal_outputs); do
+        dpms off "$m"
+        echo "dpms $m" >> "$FLAG"
+    done
+
+    external_ddc | while read -r conn bus; do
+        cur=$(ddcutil --bus "$bus" --brief getvcp 10 2>/dev/null | awk '{ print $4 }') || continue
+        [ -n "$cur" ] || continue
+        ddcutil --bus "$bus" --noverify setvcp 10 0 >/dev/null 2>&1 || continue
+        echo "ddc $bus $cur" >> "$FLAG"
+    done
     ;;
 on)
     [ -e "$FLAG" ] || exit 0
+    state=$(cat "$FLAG")
     rm -f "$FLAG"
-    dpms on
 
-    # Retry any output still dark. This is the laptop-panel fix: the external
-    # HDMI connector drops and reconnects on this machine, and the monitor
-    # reconfigure that the reconnect triggers restores HDMI while leaving
-    # eDP-1 stranded at dpmsStatus 0 (hyprland.log: "Connector eDP-1
-    # enabledState changed true -> false" with no matching restore).
+    echo "$state" | while read -r kind a b; do
+        case "$kind" in
+        dpms) dpms on "$a" ;;
+        ddc)  ddcutil --bus "$a" --noverify setvcp 10 "$b" >/dev/null 2>&1 || true ;;
+        esac
+    done
+
+    # Retry any internal panel still dark (seen on this amdgpu after resume).
     i=0
     while [ "$i" -lt 6 ]; do
-        sleep 5
-        dark=$(dark_outputs)
+        sleep 2
+        dark=$(dark_internal)
         [ -z "$dark" ] && exit 0
-        for m in $dark; do
-            hyprctl dispatch "hl.dsp.dpms({ action = \"on\", monitor = \"$m\" })" >/dev/null
-        done
+        for m in $dark; do dpms on "$m"; done
         i=$((i + 1))
     done
     ;;
