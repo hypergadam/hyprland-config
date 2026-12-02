@@ -21,6 +21,11 @@ log="${XDG_STATE_HOME:-$HOME/.local/state}/hypr-panel/reattach.log"
 mkdir -p "$(dirname "$log")"
 blank_flag="${XDG_RUNTIME_DIR:-/tmp}/hypr-screens-blanked"
 unset WEZTERM_UNIX_SOCKET WEZTERM_PANE
+# Drop Claude Code's session markers. If this runs from inside a Claude Code
+# session, a mux server started here would pass CLAUDE_CODE_CHILD_SESSION=1 to
+# every pane, and each `claude` opened there would skip saving its transcript.
+unset CLAUDECODE AI_AGENT CLAUDE_PID CLAUDE_EFFORT
+for v in $(env | sed -n 's/^\(CLAUDE_CODE_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
 
 say() { printf '%s %s\n' "$(date +%T)" "$*" >>"$log"; }
 
