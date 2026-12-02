@@ -417,6 +417,15 @@ hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("sh ~/.config/hypr/keep-awake
 -- Window switcher: all windows, most recent first; Enter = previous window.
 hl.bind("ALT + TAB", hl.dsp.exec_cmd("sh ~/.config/hypr/window-switcher.sh"), { description = "Window switcher" })
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("sh ~/.config/hypr/keybinds.sh"), { description = "Keybind cheat sheet" })
+-- Zoom around the cursor. Plain Super+scroll already switches workspaces.
+hl.bind(mainMod .. " + CTRL + mouse_up",   hl.dsp.exec_cmd("sh ~/.config/hypr/zoom.sh in"),    { description = "Zoom in (scroll)" })
+hl.bind(mainMod .. " + CTRL + mouse_down", hl.dsp.exec_cmd("sh ~/.config/hypr/zoom.sh out"),   { description = "Zoom out (scroll)" })
+hl.bind(mainMod .. " + CTRL + equal",      hl.dsp.exec_cmd("sh ~/.config/hypr/zoom.sh in"),    { description = "Zoom in", repeating = true })
+hl.bind(mainMod .. " + CTRL + minus",      hl.dsp.exec_cmd("sh ~/.config/hypr/zoom.sh out"),   { description = "Zoom out", repeating = true })
+hl.bind(mainMod .. " + CTRL + 0",          hl.dsp.exec_cmd("sh ~/.config/hypr/zoom.sh reset"), { description = "Zoom reset" })
+hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("sh ~/.config/hypr/emoji-picker.sh"), { description = "Emoji picker (copies)" })
+hl.bind(mainMod .. " + equal",  hl.dsp.exec_cmd("sh ~/.config/hypr/calculator.sh"),   { description = "Calculator" })
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("sh ~/.config/hypr/power-profile.sh"), { description = "Power profile menu" })
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Fullscreen toggle" })
 hl.bind("Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh region"), { description = "Screenshot: region" })
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh full"), { description = "Screenshot: full screen" })

@@ -35,6 +35,8 @@ start_panel_app swaync
 start_panel_app swayosd-server
 # Night light. Schedule lives in hypr/hyprsunset.conf; Super+Alt+N toggles it.
 start_panel_app hyprsunset
+# Low-battery notifications at 20% and 10% (single instance via flock).
+sh "$HOME/.config/hypr/battery-alert.sh" >>"$panel_state/battery-alert.log" 2>&1 &
 
 # Clipboard-history watcher backing SUPER+SHIFT+V. start_panel_app's pgrep -x
 # guard matches on "wl-paste", so this starts at most one watcher per session

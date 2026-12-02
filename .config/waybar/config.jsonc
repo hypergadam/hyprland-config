@@ -34,6 +34,7 @@
       "network",
       "bluetooth",
       "battery",
+      "power-profiles-daemon",
       "custom/keep-awake",
       "custom/notifications",
       "tray",
@@ -119,6 +120,18 @@
       "format-charging": "󰂄  {capacity}%",
       "format-full": "󰁹  {capacity}%",
       "tooltip-format": "{capacity}% · {timeTo}"
+    },
+    "power-profiles-daemon": {
+      "format": "{icon}",
+      "tooltip-format": "Power profile: {profile}\nClick to cycle, right-click for menu",
+      "tooltip": true,
+      "format-icons": {
+        "default": "󰾅",
+        "performance": "󰓅",
+        "balanced": "󰾅",
+        "power-saver": "󰾆"
+      },
+      "on-click-right": "sh ~/.config/hypr/power-profile.sh"
     },
     "custom/keep-awake": {
       "exec": "sh ~/.config/hypr/keep-awake.sh status",
@@ -240,6 +253,7 @@
       "network",
       "bluetooth",
       "battery",
+      "power-profiles-daemon",
       "custom/keep-awake",
       "custom/notifications",
       "tray",
@@ -325,6 +339,18 @@
       "format-charging": "󰂄  {capacity}%",
       "format-full": "󰁹  {capacity}%",
       "tooltip-format": "{capacity}% · {timeTo}"
+    },
+    "power-profiles-daemon": {
+      "format": "{icon}",
+      "tooltip-format": "Power profile: {profile}\nClick to cycle, right-click for menu",
+      "tooltip": true,
+      "format-icons": {
+        "default": "󰾅",
+        "performance": "󰓅",
+        "balanced": "󰾅",
+        "power-saver": "󰾆"
+      },
+      "on-click-right": "sh ~/.config/hypr/power-profile.sh"
     },
     "custom/keep-awake": {
       "exec": "sh ~/.config/hypr/keep-awake.sh status",

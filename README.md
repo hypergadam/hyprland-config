@@ -53,6 +53,17 @@ Colour is the exception: never hand-edit a generated `colors.*` file. Edit
   then runs `theme-apply`), window switcher on Alt+Tab
 - Keep-awake on Super+Shift+A or the Waybar eye icon: a `systemd-inhibit`
   idle lock that hypridle honours, pausing auto-lock and blanking
+- Screen zoom around the cursor: Super+Ctrl+scroll or Super+Ctrl+=/-, reset
+  with Super+Ctrl+0 (`hypr/zoom.sh`, via `hyprctl eval`)
+- Emoji picker on Super+. (fuzzel; the list is built once from Python's
+  Unicode database into `~/.cache/hypr/emoji.txt`, picked emoji goes to the
+  clipboard) and calculator on Super+= (fuzzel + `bc -l`; Enter on the result
+  copies it)
+- Power profiles: Waybar `power-profiles-daemon` module (click to cycle,
+  right-click for a menu) and Super+Shift+P (`hypr/power-profile.sh`). Fedora
+  provides the D-Bus API through `tuned-ppd`; `powerprofilesctl` is not needed
+- Low-battery notifications at 20% and 10% (`hypr/battery-alert.sh`, started
+  by `start-panel.sh`)
 - Hyprland plugins via `hyprpm`, loaded at login by `hyprpm reload -n`:
   `hyprfocus` (from `hyprwm/hyprland-plugins`) and `Hyprspace`
   (`KZDKM/Hyprspace`, workspace overview on Super+Tab / Super+Shift+Tab).
@@ -255,7 +266,12 @@ Restore `.config/swaync/` alongside the other configs and reload SwayNC with
 ## Lock, idle and sleep
 
 **Super+L** runs `hypr/lock.sh`, which locks the session and then blanks the
-displays. Any input wakes them -- Hyprland re-enables DPMS on activity.
+displays. Any input wakes them.
+
+Blanking (`hypr/screen-blank.sh`) switches the laptop panel off with DPMS but
+only sets external monitors to brightness 0 over DDC (`ddcutil`). Putting the
+AOC into DPMS standby made it drop HDMI hotplug: the output vanished while
+locked, which killed WezTerm and made hypridle wake the screens in a loop.
 
 The script goes through `loginctl lock-session` rather than calling `hyprlock`
 directly, so the lock, the sleep hook and any idle timeout all run the same

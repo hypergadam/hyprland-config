@@ -36,6 +36,11 @@ set -- \
     hypr/window-switcher.sh \
     hypr/terminal.sh \
     hypr/wezterm-reattach.sh \
+    hypr/zoom.sh \
+    hypr/emoji-picker.sh \
+    hypr/calculator.sh \
+    hypr/power-profile.sh \
+    hypr/battery-alert.sh \
     \
     `# ---- theme system (SOURCE of truth) ----` \
     theme/palette.toml \
