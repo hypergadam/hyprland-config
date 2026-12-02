@@ -36,6 +36,8 @@ Colour is the exception: never hand-edit a generated `colors.*` file. Edit
 - systemd user services, `dbus-update-activation-environment`,
   `xdg-desktop-portal`, `xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gtk`,
   `xdg-desktop-portal-kde` (file dialogs), `plasma-integration` (Qt theming)
+- `papirus-icon-theme` (source of the palette-coloured folder icons that
+  `theme-apply` writes to `~/.local/share/icons/Palette`)
 - SwayNotificationCenter (`swaync`), NetworkManager applet and connection editor,
   Blueman
 - WirePlumber (`wpctl`), `kcmshell6 kcm_pulseaudio`, `brightnessctl`, `ddcutil`

@@ -22,6 +22,7 @@ overwritten -- they just reference the generated tokens.
   bat       --theme in bat/config   -> bat/themes/Palette.tmTheme
   fzf/eza   source in .zshrc        -> theme/shell-colors.sh
   starship  (no include of its own) -> a block in starship.toml
+  icons     Inherits=Papirus-Dark   -> ~/.local/share/icons/Palette
 
 Usage:  theme-apply [--no-reload] [--dry-run]
 """
@@ -1073,6 +1074,13 @@ def reload_all(t: Theme) -> None:
     # Qt apps read it at launch, so there is nothing to signal.
     results.append(("kde/qt", True))
 
+    # KDE caches icon lookups across apps; drop it so Dolphin sees the new
+    # folders on its next launch, and tell GTK apps about the icon theme.
+    (HOME / ".cache/icon-cache.kcache").unlink(missing_ok=True)
+    run(["gtk-update-icon-cache", "-f", "-q", str(ICON_DIR)])
+    results.append(("icons", run(["gsettings", "set", "org.gnome.desktop.interface",
+                                  "icon-theme", ICON_NAME])))
+
     # Nudge GTK apps: toggling the theme name forces a re-read of colors.css
     run(["gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", "Adwaita"])
     run(["gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", "Breeze-Dark"])
@@ -1081,6 +1089,104 @@ def reload_all(t: Theme) -> None:
     print("\nreload:")
     for name, ok in results:
         print(f"  {'ok  ' if ok else 'skip'} {name}")
+
+
+# --------------------------------------------------------------------------
+# icons: a "Palette" icon theme -- Papirus folders recoloured to the palette
+# --------------------------------------------------------------------------
+ICON_SRC = Path("/usr/share/icons/Papirus")       # papirus-icon-theme RPM
+ICON_NAME = "Palette"
+ICON_DIR = HOME / ".local/share/icons" / ICON_NAME
+# Papirus' stock blue folder: front face, back flap, emblem glyph, paper sheet
+PAPIRUS_BLUE = {"#5294e2": "front", "#4877b1": "back",
+                "#1d344f": "glyph", "#e4e4e4": "paper"}
+
+
+def _hexmix(a: str, b: str, amount: float) -> str:
+    a, b = a.lstrip("#"), b.lstrip("#")
+    return "#" + "".join(
+        f"{round(int(a[i:i+2], 16) + (int(b[i:i+2], 16) - int(a[i:i+2], 16)) * amount):02x}"
+        for i in (0, 2, 4))
+
+
+def folder_colours(t: Theme) -> dict[str, str]:
+    """Muted folders: accent pulled toward fg_disabled, so they sit in the
+    theme without shouting. Override the face with `folder = "<key>"` in
+    [extra]."""
+    front = t.extra.get("folder") or t.mix("accent", "fg_disabled", 0.5)
+    deep = t.hex("bg_deep")
+    return {"front": front,
+            "back": _hexmix(front, deep, 0.25),
+            "glyph": _hexmix(front, deep, 0.65),
+            "paper": t.hex("fg")}
+
+
+def r_icons(t: Theme, dry: bool) -> None:
+    """
+    Writes ~/.local/share/icons/Palette: every Papirus blue folder/user icon,
+    recoloured and renamed to its plain name (folder-blue-code -> folder-code),
+    inheriting Papirus-Dark for everything else. Then points KDE (kdeglobals
+    [Icons]) and GTK (settings.ini) at it.
+    """
+    import re
+    if not (ICON_SRC / "index.theme").exists():
+        print(f"icons: {ICON_SRC} missing (dnf install papirus-icon-theme), skipped")
+        return
+    col = folder_colours(t)
+    swap = {src: col[role] for src, role in PAPIRUS_BLUE.items()}
+    pat = re.compile("|".join(map(re.escape, swap)), re.I)
+    name_re = re.compile(r"^(folder|user)-blue(-.+)?\.svg$")
+
+    dirs = []
+    for d in sorted(ICON_SRC.glob("*/places")):
+        if d.parent.is_symlink() or d.is_symlink():
+            continue                       # 96x96/128x128 alias other sizes
+        sub = f"{d.parent.name}/places"
+        dirs.append(sub)
+        for f in d.iterdir():
+            m = name_re.match(f.name)
+            if not m:
+                continue
+            svg = pat.sub(lambda x: swap[x.group(0).lower()], f.read_text())
+            write(ICON_DIR / sub / f"{m.group(1)}{m.group(2) or ''}.svg", svg, dry)
+
+    src_index = (ICON_SRC / "index.theme").read_text()
+    sections = []
+    for sub in dirs:
+        m = re.search(rf"^\[{re.escape(sub)}\]\n(?:[^\[\n].*\n?)*", src_index, re.M)
+        if m:
+            sections.append(m.group(0).rstrip())
+    index = (f"# {BANNER}\n[Icon Theme]\nName={ICON_NAME}\n"
+             f"Comment=Papirus folders in the {t.name} palette\n"
+             f"Inherits=Papirus-Dark,breeze-dark,hicolor\n"
+             f"Directories={','.join(dirs)}\n\n" + "\n\n".join(sections) + "\n")
+    write(ICON_DIR / "index.theme", index, dry)
+
+    # select it: kdeglobals [Icons] Theme= (no kwriteconfig6, see reload_all)
+    kg = CFG / "kdeglobals"
+    body = kg.read_text() if kg.exists() else ""
+    if re.search(r"^\[Icons\]$", body, re.M):
+        sec = re.search(r"^\[Icons\]\n(?:[^\[].*\n?)*", body, re.M)
+        block = sec.group(0)
+        new_block = (re.sub(r"^Theme=.*$", f"Theme={ICON_NAME}", block, flags=re.M)
+                     if re.search(r"^Theme=", block, re.M)
+                     else block.replace("[Icons]\n", f"[Icons]\nTheme={ICON_NAME}\n", 1))
+        body = body.replace(block, new_block, 1)
+    else:
+        body = body.rstrip() + f"\n\n[Icons]\nTheme={ICON_NAME}\n"
+    write(kg, body, dry)
+
+    for v in ("3.0", "4.0"):
+        ini = CFG / f"gtk-{v}/settings.ini"
+        if ini.exists():
+            txt = ini.read_text()
+            if re.search(r"^gtk-icon-theme-name=", txt, re.M):
+                txt = re.sub(r"^gtk-icon-theme-name=.*$",
+                             f"gtk-icon-theme-name={ICON_NAME}", txt, flags=re.M)
+            else:
+                txt = txt.replace("[Settings]\n",
+                                  f"[Settings]\ngtk-icon-theme-name={ICON_NAME}\n", 1)
+            write(ini, txt, dry)
 
 
 # --------------------------------------------------------------------------
@@ -1107,7 +1213,7 @@ def main() -> None:
 
     for fn in (r_hyprland, r_hyprlock, r_waybar, r_swaync,
                r_fuzzel, r_kitty, r_wezterm, r_wallpaper,
-               r_gtk, r_kde, r_kdeglobals,
+               r_gtk, r_kde, r_kdeglobals, r_icons,
                r_starship, r_shell_colors, r_bat, r_zellij, r_btop):
         fn(t, args.dry_run)
 
