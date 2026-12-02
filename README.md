@@ -111,9 +111,9 @@ link colours. Renderers read only those mappings, never palette keys, so adding
 a theme is a data change rather than a code change. `theme-apply` refuses to run
 if a mapping points at a colour that does not exist.
 
-Saved palettes: `palette-osaka-jade.toml` (current), `palette-solitude.toml`,
-`palette-aetheria.toml`, `palette-akane.toml`, `palette-kanagawa.toml`,
-`palette-catppuccin-mocha.toml`. Switch with:
+Saved palettes: `palette-hermarchy.toml` (current), `palette-osaka-jade.toml`,
+`palette-solitude.toml`, `palette-aetheria.toml`, `palette-akane.toml`, `palette-kanagawa.toml`,
+`palette-catppuccin-mocha.toml`. Switch with Super+Shift+T, or:
 
 ```sh
 cp ~/.config/theme/palette-<name>.toml ~/.config/theme/palette.toml && theme-apply
@@ -135,10 +135,11 @@ without `hypr/theme.lua`.
 ## Hardware settings
 
 Appearance is driven entirely by `.config/theme/palette.toml` (see **Theming**
-below). The current palette is **Osaka Jade**, ported from
-[omarchy-osaka-jade-theme](https://github.com/omacom/omarchy-osaka-jade-theme):
-a sage-jade accent on deep green-black, with warm parchment text rather than
-grey. Waybar follows
+below). The current palette is **Hermarchy**, ported from
+[omarchy-hermarchy-theme](https://github.com/archer-clawbot/omarchy-hermarchy-theme):
+near-black and monochrome, with cyan kept for highlights. **Osaka Jade**, ported from
+[omarchy-osaka-jade-theme](https://github.com/omacom/omarchy-osaka-jade-theme)
+(sage-jade accent on deep green-black), is one Super+Shift+T away. Waybar follows
 omarchy's flat language -- no pills, solid ground, separation by margin.
 Keyboard layouts, shortcuts, monitor assignments and existing panel actions are preserved.
 
@@ -149,6 +150,8 @@ saved in `THIRD_PARTY/HyprYou-LICENSE`. The original Orbital wallpaper is retain
 "Glowing City" background, converted from `.webp` because this system's
 `gdk-pixbuf` has no WebP loader; its MIT notice is in
 `THIRD_PARTY/OsakaJade-LICENSE`.
+The three `hermarchy-*.png` wallpapers are upstream Hermarchy's backgrounds; its
+MIT notice is in `THIRD_PARTY/Hermarchy-LICENSE`.
 `swaybg` displays the wallpaper at login (system executable or `~/.local/bin/swaybg`).
 
 Hyprland starts the panel script automatically at login. The script keeps one

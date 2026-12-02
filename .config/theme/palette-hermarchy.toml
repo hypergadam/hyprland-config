@@ -1,0 +1,98 @@
+name = "Hermarchy"
+wallpaper = "hermarchy-1-command.png"   # upstream backgrounds/01-hermarchy-command.png
+
+# --- Hermarchy -- "command environment": near-black ground, parchment-white
+# text, 95% monochrome; cyan appears only as machine/agent state. Palette
+# verbatim from github.com/archer-clawbot/omarchy-hermarchy-theme
+# (colors.toml @ 12f3c52). Other wallpapers from that repo:
+# hermarchy-2-node.png, hermarchy-3-capabilities.png.
+[palette]
+accent             = "#61D6FF"   # agent_signal
+cursor_color       = "#8DE4FF"   # active_signal
+border_active      = "#A5A7A7"   # hyprland_active_border
+border_inactive    = "#272B2F"   # hyprland_inactive_border
+selection          = "#26333A"
+muted              = "#606468"
+
+background         = "#08090A"
+dark_background    = "#08090A"
+darker_background  = "#050607"
+lighter_background = "#101214"
+
+foreground         = "#F1F1EC"
+dark_foreground    = "#606468"
+soft_foreground    = "#D5D5D0"   # `fg`, ANSI color7
+bright_foreground  = "#FFFFFF"
+
+red                = "#E46E6E"
+orange             = "#D89B6A"
+yellow             = "#E2C275"
+green              = "#86D993"
+cyan               = "#61D6FF"
+blue               = "#74A8C7"
+magenta            = "#B7A1C7"
+brown              = "#A58A76"
+
+bright_red         = "#F08A8A"
+bright_yellow      = "#ECD69A"
+bright_green       = "#A5E4AE"
+bright_cyan        = "#8DE4FF"
+bright_blue        = "#94BCD2"
+bright_magenta     = "#CEBDDA"
+
+# --- Semantic UI roles ------------------------------------------------------
+# Upstream keeps the chrome monochrome: grey active border, cyan only as a
+# signal. So `accent` (borders, launcher, selection) is the grey border and
+# cyan is the second gradient stop / hover colour.
+[roles]
+accent           = "border_active"
+accent_dim       = "accent"
+accent_text      = "darker_background"
+
+bg               = "background"
+bg_dim           = "dark_background"
+bg_deep          = "darker_background"
+bg_raised        = "lighter_background"
+bg_selected      = "selection"
+
+fg               = "foreground"
+fg_muted         = "soft_foreground"
+fg_disabled      = "muted"
+outline          = "selection"
+outline_inactive = "border_inactive"
+
+error            = "red"
+warning          = "yellow"
+success          = "green"
+info             = "cyan"
+
+# --- Terminal: the 16 ANSI slots (verbatim color0..color15) -----------------
+[terminal]
+black          = "background"        # color0
+red            = "red"               # color1
+green          = "green"             # color2
+yellow         = "yellow"            # color3
+blue           = "blue"              # color4
+magenta        = "magenta"           # color5
+cyan           = "cyan"              # color6
+white          = "soft_foreground"   # color7
+bright_black   = "muted"             # color8
+bright_red     = "bright_red"        # color9
+bright_green   = "bright_green"      # color10
+bright_yellow  = "bright_yellow"     # color11
+bright_blue    = "bright_blue"       # color12
+bright_magenta = "bright_magenta"    # color13
+bright_cyan    = "bright_cyan"       # color14
+bright_white   = "foreground"        # color15
+
+[extra]
+cursor       = "cursor_color"
+link_visited = "magenta"
+folder       = "muted"               # grey folders, in keeping with the mono chrome
+
+[opacity]
+border_active   = "ff"
+border_inactive = "ff"
+panel           = "f2"
+launcher        = "fa"
+terminal        = 0.95

@@ -50,6 +50,7 @@ set -- \
     theme/palette-solitude.toml \
     theme/palette-aetheria.toml \
     theme/palette-osaka-jade.toml \
+    theme/palette-hermarchy.toml \
     theme/theme-apply \
     theme/README.md \
     \
@@ -108,6 +109,9 @@ set -- \
     hypr/wallpapers/solitude-on-pole.jpg \
     hypr/wallpapers/aetheria-1-4k.jpg \
     hypr/wallpapers/osaka-jade-glowing-city.jpg \
+    hypr/wallpapers/hermarchy-1-command.png \
+    hypr/wallpapers/hermarchy-2-node.png \
+    hypr/wallpapers/hermarchy-3-capabilities.png \
     \
     `# ---- systemd user units ----` \
     systemd/user/hypr-wallpaper.service \

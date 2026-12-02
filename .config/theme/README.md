@@ -128,6 +128,18 @@ required; `theme-apply` refuses to run if any are missing.
 
 ## Current theme
 
+**Hermarchy** -- ported from
+[archer-clawbot/omarchy-hermarchy-theme](https://github.com/archer-clawbot/omarchy-hermarchy-theme)
+at commit `12f3c52`. All colours are copied unchanged from upstream `colors.toml`. Near-black ground
+(`#08090A`), parchment-white text (`#F1F1EC`), and a mostly monochrome design:
+cyan (`#61D6FF`) marks only signals and highlights. Upstream's active border is grey
+(`#A5A7A7`), so the `accent` role maps to that grey and cyan takes `accent_dim`
+(the second stop of the border gradient, and hover states). Folders are grey (`folder = "muted"`).
+Wallpapers: `hermarchy-1-command.png` (default), `hermarchy-2-node.png`,
+`hermarchy-3-capabilities.png`.
+
+## Osaka Jade
+
 **Osaka Jade** -- ported from
 [omacom/omarchy-osaka-jade-theme](https://github.com/omacom/omarchy-osaka-jade-theme)
 at commit `bc18781`, the version Omarchy shipped before Jade Horse replaced it.
@@ -140,10 +152,9 @@ the brighter active border (`#71CEAD`), the cursor (`#D7C995`), and ANSI slots
 7 and 15 -- so the sixteen terminal slots stay verbatim, slot 15 included,
 which upstream really does set to a green (`#9EEBB3`) rather than a white.
 
-Upstream also specifies `Yaru-sage` icons. We stay on `breeze-dark` as always:
-Breeze icons are stylesheet-driven and inherit the KDE accent, so folders
-already render in jade. `yaru-icon-theme` is packaged in Fedora if you want
-the literal upstream icon set.
+Upstream also specifies `Yaru-sage` icons. We use the generated `Palette`
+icon theme instead, which colours Papirus folders from the active palette.
+`yaru-icon-theme` is packaged in Fedora if you want the literal upstream icon set.
 
 Upstream's Neovim (bamboo.nvim) and VS Code (Ocean Green) recommendations and
 its `1-glowing-city.mp4` theme intro are outside what this palette drives, and
@@ -151,7 +162,8 @@ are not ported.
 
 ## Saved palettes
 
-    palette-osaka-jade.toml        Osaka Jade (current)
+    palette-hermarchy.toml         Hermarchy (current)
+    palette-osaka-jade.toml        Osaka Jade
     palette-solitude.toml          Solitude
     palette-aetheria.toml          Aetheria
     palette-akane.toml             Akane
