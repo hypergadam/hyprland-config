@@ -17,5 +17,5 @@ set -eu
 if pgrep -x hypridle >/dev/null 2>&1; then
     loginctl lock-session
 elif ! pidof hyprlock >/dev/null 2>&1; then
-    hyprlock &
+    { hyprlock; sh ~/.config/hypr/wezterm-reattach.sh; } &
 fi

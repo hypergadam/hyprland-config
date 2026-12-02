@@ -53,4 +53,13 @@ config.dpi_by_screen = {
     ["HDMI-A-1"] = 96,
 }
 
+-- Keep the shells in a separate mux server, not in the GUI process.
+-- The lock screen still kills the GUI: blanking puts the AOC monitor to sleep,
+-- it drops hotplug, the window is briefly "not in any screen", and the X11
+-- frontend terminates. With the panes living in wezterm-mux-server that only
+-- costs the window -- hypr/wezterm-reattach.sh reopens it on unlock, and
+-- Super+Return also brings every surviving tab back.
+config.unix_domains = { { name = "unix" } }
+config.default_gui_startup_args = { "connect", "unix" }
+
 return config

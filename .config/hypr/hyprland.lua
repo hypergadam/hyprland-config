@@ -423,7 +423,8 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh full")
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh edit"), { description = "Screenshot: region, then edit (Satty)" })
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
+-- terminal.sh keeps shells in the WezTerm mux so a GUI crash (e.g. on lock) loses no tabs.
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("sh ~/.config/hypr/terminal.sh"), { description = "Terminal" })
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Close window" })
 -- closeWindowBind:set_enabled(false)
 -- Power menu, not a bare exit: power-menu.sh offers sleep/restart/shut down

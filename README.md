@@ -17,7 +17,8 @@ git diff
 into this folder. It overwrites the saved copies; it does not install files,
 commit, or push. Backups, logs, and generated workspace state are excluded.
 It also copies the Apidog application launcher from
-`${XDG_DATA_HOME:-$HOME/.local/share}/applications/apidog.desktop`.
+`${XDG_DATA_HOME:-$HOME/.local/share}/applications/apidog.desktop` and the
+WezTerm launcher override `org.wezfurlong.wezterm.desktop` from the same folder.
 Future assistant changes to these live files should also run this command.
 
 Colour is the exception: never hand-edit a generated `colors.*` file. Edit
@@ -191,6 +192,14 @@ after `daemon-reload`, then fully quit and reopen Telegram.
 If a future Hyprland package supplies automatic systemd session management,
 remove this custom target and the startup/shutdown hooks in favor of it.
 
+The WezTerm launcher override in `.local/share/applications/` replaces the
+packaged entry's `wezterm start` with `.config/hypr/terminal.sh`, so terminals
+opened from fuzzel also keep their shells in the WezTerm mux server and survive
+the lock screen (the packaged entry bypasses the mux, and those shells died with
+the GUI). Update its absolute Exec path when restoring for a different user.
+`.config/hypr/wezterm-reattach.sh` reopens the windows after unlock and logs to
+`~/.local/state/hypr-panel/reattach.log`.
+
 The Apidog launcher is saved separately under `.local/share/applications/`.
 When restoring it for a different user, update its absolute Exec and Icon paths.
 Its helper, `.config/hypr/launch-apidog.sh`, runs Apidog and its GTK file chooser
@@ -265,6 +274,25 @@ this is what was missing when sleep did not appear to shut the UI down.
 hypridle holds a sleep inhibitor until it observes the Wayland session lock
 (via `ext-session-lock`, not `LockedHint`, which hyprlock does not set), then
 releases it so suspend proceeds. `after_sleep_cmd` re-enables DPMS on resume.
+
+### Terminals survive the lock screen
+
+Blanking puts the external AOC monitor to sleep, and it then drops off the bus
+(`Connector HDMI-A-1 disconnected`). For a moment the WezTerm window sits on no
+screen, and WezTerm's X11 frontend quits ("window is not in any screen;
+terminating"). Every tab used to go with it.
+
+The shells now live in `wezterm-mux-server` (`unix_domains` plus
+`default_gui_startup_args = { "connect", "unix" }` in `wezterm/wezterm.lua`),
+so a GUI crash only closes the window:
+
+- **Super+Return** runs `hypr/terminal.sh`. With a GUI already open it asks
+  that GUI for a new window (`wezterm cli spawn --new-window --domain-name unix`).
+  Without one, it runs `wezterm connect unix`, which brings back every shell
+  still alive in the mux.
+- `hypridle.conf`'s `lock_cmd` runs `hypr/wezterm-reattach.sh` once hyprlock
+  exits. If the GUI died while locked and the mux still has panes, the script
+  reopens them on its own.
 
 Idle timeouts (lock, blank, suspend) are present in the config but commented
 out; uncomment a `listener` block to enable one.
