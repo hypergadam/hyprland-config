@@ -29,7 +29,10 @@ for v in $(env | sed -n 's/^\(CLAUDE_CODE_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$
 
 say() { printf '%s %s\n' "$(date +%T)" "$*" >>"$log"; }
 
-panes() { wezterm cli --prefer-mux list --format json 2>/dev/null | jq length 2>/dev/null || echo 0; }
+# --no-auto-start: without it, `wezterm cli` spawns a mux server (with a fresh
+# shell) when none is running, so the first unlock after login "found" 1 pane
+# and opened a stray terminal window for it.
+panes() { wezterm cli --no-auto-start --prefer-mux list --format json 2>/dev/null | jq length 2>/dev/null || echo 0; }
 monitors() { hyprctl monitors -j 2>/dev/null | jq length 2>/dev/null || echo 0; }
 
 # Single instance: a second lock while one watcher runs needs no second one.
