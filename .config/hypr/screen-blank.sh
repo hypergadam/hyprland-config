@@ -1,32 +1,27 @@
 #!/bin/sh
 # Blank / restore the displays for the lock screen.
 #
-# Called only by hypridle's listener (see hypridle.conf). Splitting this out
-# of lock.sh is what makes the wake reliable: blanking and restoring are now
-# always paired on the same code path, instead of lock.sh blanking and
-# nothing ever explicitly turning the panels back on.
+# Called by hypridle listeners and after_sleep_cmd (see hypridle.conf).
+# Uses backlight-0 on internal panels (brightnessctl) and DDC backlight-0 on
+# external monitors instead of DPMS-off: on this AMD HawkPoint DCN 3.1.4 GPU,
+# DPMS-off while locked triggered ~25s modesets, CRTC flip_done timeouts, and
+# unrecoverable SMU/gfxoff hangs that locked out the session. Real power
+# savings are handled by hypridle's suspend timeout (systemctl suspend).
 #
-# The flag file records what was blanked (and the old DDC brightness) so that
-# "on" restores exactly that, and is a no-op on an ordinary keypress when
-# nothing was blanked.
+# Serialised with flock so concurrent on-resume hooks from multiple hypridle
+# listeners can never race on the flag file or display commands.
 set -eu
 
-FLAG="${XDG_RUNTIME_DIR:-/tmp}/hypr-screens-blanked"
+RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
+FLAG="$RUNTIME/hypr-screens-blanked"
+LOCK="$RUNTIME/hypr-screens-blank.lock"
 
-# Why external monitors are dimmed over DDC instead of DPMS-off: putting the
-# AOC to sleep makes it drop HDMI hotplug, so HDMI-A-1 vanishes and comes
-# back ~2s later. Every window on it gets shuffled to eDP-1 and back, which
-# killed WezTerm (both its X11 and Wayland frontends) and then crashed the
-# wezterm mux server on reattach, losing the shells. The reconnect also
-# counted as "activity", so hypridle woke the screens and looped. Backlight
-# 0 over DDC looks dark but keeps the link up, so nothing gets disconnected.
-# The laptop panel cannot hotplug, so it still gets a real DPMS off.
-
-dpms() { hyprctl dispatch "hl.dsp.dpms({ action = \"$1\", monitor = \"$2\" })" >/dev/null; }
+dpms() { hyprctl dispatch "hl.dsp.dpms({ action = \"$1\", monitor = \"$2\" })" >/dev/null 2>&1 || true; }
 
 # "<connector> <i2c bus>" for every connected external output with DDC.
 external_ddc() {
     for d in /sys/class/drm/card*-*; do
+        [ -e "$d" ] || continue
         conn=${d##*/card[0-9]-}
         case "$conn" in eDP-*|LVDS-*|DSI-*) continue ;; esac
         [ "$(cat "$d/status" 2>/dev/null)" = connected ] || continue
@@ -35,28 +30,45 @@ external_ddc() {
     done
 }
 
-internal_outputs() {
-    hyprctl monitors | awk '/^Monitor (eDP|LVDS|DSI)-/ { print $2 }'
+# Sysfs backlight device names for internal panels (e.g. "amdgpu_bl1").
+internal_backlights() {
+    for dev in /sys/class/backlight/*; do
+        [ -e "$dev" ] || continue
+        basename "$dev"
+    done
 }
 
 # Names of internal outputs currently reporting dpmsStatus: 0.
 dark_internal() {
-    hyprctl monitors all | awk '
+    hyprctl monitors all 2>/dev/null | awk '
         /^Monitor /     { name = $2 }
         /dpmsStatus: 0/ && name ~ /^(eDP|LVDS|DSI)-/ { print name }'
 }
 
+restore_from_flag() {
+    [ -e "$FLAG" ] || return 0
+    state=$(cat "$FLAG")
+    rm -f "$FLAG"
+
+    echo "$state" | while read -r kind a b; do
+        case "$kind" in
+        bl)
+            # Never restore to 0 (completely dark); fall back to 15% if saved as 0.
+            if [ "${b:-0}" -gt 0 ] 2>/dev/null; then
+                brightnessctl -q -d "$a" set "$b" >/dev/null 2>&1 || true
+            else
+                brightnessctl -q -d "$a" set 15% >/dev/null 2>&1 || true
+            fi
+            ;;
+        dpms) dpms on "$a" ;;
+        ddc)  ddcutil --bus "$a" --noverify setvcp 10 "$b" >/dev/null 2>&1 || true ;;
+        esac
+    done
+}
+
 case "${1:-}" in
 off)
-    # Blank only while the lock screen is actually up, so an idle but
-    # unlocked desktop never goes dark on you mid-read.
-    #
-    # "off wait" additionally waits a few seconds for hyprlock to appear, for
-    # the caller that locks and blanks in one breath (the idle auto-lock
-    # listener). `loginctl lock-session` returns before hyprlock has mapped,
-    # so an unguarded check there would always lose the race and never blank.
-    # The plain "off" path must NOT wait: it runs on every 3s of idle, and
-    # lingering there would leave a sleeping process behind constantly.
+    # Wait outside the lock for hyprlock to map (used by idle auto-lock).
     if [ "${2:-}" = "wait" ]; then
         i=0
         while [ "$i" -lt 10 ]; do
@@ -66,12 +78,23 @@ off)
         done
     fi
     pidof hyprlock >/dev/null 2>&1 || exit 0
+
+    exec 9>"$LOCK"
+    flock 9
+
+    pidof hyprlock >/dev/null 2>&1 || exit 0
     [ -e "$FLAG" ] && exit 0
     : > "$FLAG"
 
-    for m in $(internal_outputs); do
-        dpms off "$m"
-        echo "dpms $m" >> "$FLAG"
+    for dev in $(internal_backlights); do
+        cur=$(brightnessctl -d "$dev" g 2>/dev/null || true)
+        case "${cur:-}" in
+        ''|*[!0-9]*) continue ;;
+        esac
+        if [ "$cur" -gt 0 ]; then
+            echo "bl $dev $cur" >> "$FLAG"
+            brightnessctl -q -d "$dev" set 0 >/dev/null 2>&1 || true
+        fi
     done
 
     external_ddc | while read -r conn bus; do
@@ -82,29 +105,33 @@ off)
     done
     ;;
 on)
-    [ -e "$FLAG" ] || exit 0
-    state=$(cat "$FLAG")
-    rm -f "$FLAG"
+    force="${2:-}"
+    # Fast path for ordinary keypresses when nothing was blanked.
+    if [ "$force" != "force" ] && [ ! -e "$FLAG" ]; then
+        exit 0
+    fi
 
-    echo "$state" | while read -r kind a b; do
-        case "$kind" in
-        dpms) dpms on "$a" ;;
-        ddc)  ddcutil --bus "$a" --noverify setvcp 10 "$b" >/dev/null 2>&1 || true ;;
-        esac
-    done
+    exec 9>"$LOCK"
+    flock 9
 
-    # Retry any internal panel still dark (seen on this amdgpu after resume).
-    i=0
-    while [ "$i" -lt 6 ]; do
-        sleep 2
-        dark=$(dark_internal)
-        [ -z "$dark" ] && exit 0
-        for m in $dark; do dpms on "$m"; done
-        i=$((i + 1))
-    done
+    restore_from_flag
+
+    if [ "$force" = "force" ]; then
+        # After suspend resume: ensure DPMS is on and internal panel isn't stuck at 0.
+        hyprctl dispatch 'hl.dsp.dpms({ action = "on" })' >/dev/null 2>&1 || true
+        for dev in $(internal_backlights); do
+            cur=$(brightnessctl -d "$dev" g 2>/dev/null || echo 1)
+            if [ "${cur:-1}" -eq 0 ] 2>/dev/null; then
+                brightnessctl -q -d "$dev" set 30% >/dev/null 2>&1 || true
+            fi
+        done
+        for m in $(dark_internal); do
+            dpms on "$m"
+        done
+    fi
     ;;
 *)
-    echo "usage: ${0##*/} off [wait]|on" >&2
+    echo "usage: ${0##*/} off [wait]|on [force]" >&2
     exit 2
     ;;
 esac

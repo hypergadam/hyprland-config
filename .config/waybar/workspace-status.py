@@ -8,6 +8,7 @@ import signal
 import socket
 import subprocess
 import sys
+import time
 
 STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "hypr-panel/workspaces"
 
@@ -18,7 +19,7 @@ def ipc_path(name):
 
 def refresh(notify=True):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
-        connection.settimeout(2)
+        connection.settimeout(5)
         connection.connect(str(ipc_path(".socket.sock")))
         connection.sendall(b"j/monitors")
         chunks = []
@@ -68,16 +69,25 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as events:
-            events.connect(str(ipc_path(".socket2.sock")))
-            refresh()
-            with events.makefile() as stream:
-                for event in stream:
-                    if event.partition(">>")[0] in {
-                        "workspace", "workspacev2", "focusedmon", "focusedmonv2",
-                        "moveworkspace", "moveworkspacev2", "monitoradded", "monitorremoved",
-                    }:
-                        refresh()
+        sock2 = ipc_path(".socket2.sock")
+        while sock2.exists():
+            try:
+                with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as events:
+                    events.connect(str(sock2))
+                    refresh()
+                    with events.makefile() as stream:
+                        for event in stream:
+                            if event.partition(">>")[0] in {
+                                "workspace", "workspacev2", "focusedmon", "focusedmonv2",
+                                "moveworkspace", "moveworkspacev2", "monitoradded", "monitorremoved",
+                            }:
+                                try:
+                                    refresh()
+                                except (TimeoutError, OSError, json.JSONDecodeError) as exc:
+                                    print(f"refresh failed: {exc}", file=sys.stderr, flush=True)
+            except (TimeoutError, OSError, json.JSONDecodeError) as exc:
+                print(f"event stream error: {exc}; retrying", file=sys.stderr, flush=True)
+                time.sleep(2)
 
 
 if __name__ == "__main__":

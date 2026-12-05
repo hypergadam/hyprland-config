@@ -198,7 +198,7 @@ hl.config({
         blur = {
             enabled   = true,
             size      = 6,
-            passes    = 2,
+            passes    = 1,
             vibrancy  = 0.1696,
         },
     },
@@ -312,18 +312,11 @@ hl.config({
     },
 })
 
--- Direct scanout: hand a fullscreen client's buffer straight to the display
--- controller and skip composition entirely. Saves GPU work and power for
--- fullscreen video and games; it was off, and both outputs reported
--- directScanoutBlockedBy including "USER" -- that USER was this setting.
---
--- Worth a look if you ever see a black frame or a flicker when entering or
--- leaving fullscreen: this is the first thing to set back to 0. It only ever
--- engages for a single fullscreen, unoccluded surface, so ordinary desktop
--- use is unaffected either way.
+-- Direct scanout disabled on this AMD HawkPoint (DCN 3.1.4) GPU to avoid
+-- fullscreen flip timeouts and SMU hangs.
 hl.config({
     render = {
-        direct_scanout = 1,
+        direct_scanout = 0,
     },
 })
 

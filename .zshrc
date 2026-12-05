@@ -1,4 +1,13 @@
 # ---- Environment ----
+# A WezTerm pane's shell is a fresh terminal, never a Claude Code child. If the
+# mux server was started from inside a Claude Code session it carries
+# CLAUDE_CODE_CHILD_SESSION=1, and `claude` here would then skip saving its
+# transcript. Only shells whose parent is the mux server are cleaned, so shells
+# Claude Code itself spawns keep their markers.
+if [[ "$(ps -o comm= -p $PPID 2>/dev/null)" == wezterm-mux-ser* ]]; then
+  unset CLAUDECODE AI_AGENT CLAUDE_PID CLAUDE_EFFORT ${(M)${(k)parameters}:#CLAUDE_CODE_*}
+fi
+
 export EDITOR="vim"
 export VISUAL="vim"
 export PAGER="less"
@@ -174,3 +183,27 @@ fi
 # Last, so nothing loaded above can overwrite PROMPT. Colours live in
 # ~/.config/starship.toml, generated from the palette by `theme-apply`.
 (( $+commands[starship] )) && eval "$(starship init zsh)"
+alias hyper='antigravity --user-data-dir="$HOME/.ag-profiles/hyper"'
+alias noo='antigravity --user-data-dir="$HOME/.ag-profiles/noo"'
+
+# ---- agy multi-account (hyper / noo) ----
+AGY_KEY=(service gemini username antigravity)
+
+_agy_use() {
+  local name="$1"; shift
+  if secret-tool lookup agy-profile "$name" >/dev/null 2>&1; then
+    secret-tool lookup agy-profile "$name" | secret-tool store --label="agy" "${AGY_KEY[@]}"
+  else
+    secret-tool clear "${AGY_KEY[@]}"
+  fi
+  agy "$@"
+  secret-tool lookup "${AGY_KEY[@]}" | secret-tool store --label="agy-$name" agy-profile "$name"
+}
+
+agy-who() {
+  secret-tool lookup "${AGY_KEY[@]}" | grep -o '"id_token_email":"[^"]*"' | cut -d'"' -f4
+}
+
+alias hyper='_agy_use hyper'
+alias noo='_agy_use noo'
+export PATH="$HOME/.local/bin:$PATH"

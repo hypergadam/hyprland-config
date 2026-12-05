@@ -8,7 +8,7 @@ and desktop helper scripts. Configuration files retain their paths under `.confi
 Edit the live files in `~/.config/`, then run:
 
 ```sh
-cd ~/Desktop/hyprland-dotfiles
+cd ~/Desktop/code/personal/hyprland-dotfiles
 ./sync.sh
 git diff
 ```
@@ -273,10 +273,13 @@ Restore `.config/swaync/` alongside the other configs and reload SwayNC with
 **Super+L** runs `hypr/lock.sh`, which locks the session and then blanks the
 displays. Any input wakes them.
 
-Blanking (`hypr/screen-blank.sh`) switches the laptop panel off with DPMS but
-only sets external monitors to brightness 0 over DDC (`ddcutil`). Putting the
-AOC into DPMS standby made it drop HDMI hotplug: the output vanished while
-locked, which killed WezTerm and made hypridle wake the screens in a loop.
+Blanking (`hypr/screen-blank.sh`) sets internal panels to backlight 0 via
+`brightnessctl` and external monitors to brightness 0 over DDC (`ddcutil`)
+instead of using DPMS-off. Putting the AOC into DPMS standby made it drop HDMI
+hotplug (killing WezTerm and causing hypridle wake loops), and DPMS-off on the
+AMD HawkPoint DCN 3.1.4 GPU triggered long modesets, CRTC flip timeouts, and
+unrecoverable SMU/`gfxoff` hangs. Real power savings come from `hypridle`'s
+auto-suspend timeout.
 
 The script goes through `loginctl lock-session` rather than calling `hyprlock`
 directly, so the lock, the sleep hook and any idle timeout all run the same
@@ -294,7 +297,40 @@ machine locks *before* suspending and never resumes onto an unlocked desktop --
 this is what was missing when sleep did not appear to shut the UI down.
 hypridle holds a sleep inhibitor until it observes the Wayland session lock
 (via `ext-session-lock`, not `LockedHint`, which hyprlock does not set), then
-releases it so suspend proceeds. `after_sleep_cmd` re-enables DPMS on resume.
+releases it so suspend proceeds. `after_sleep_cmd` runs
+`hypr/screen-blank.sh on force` to restore DPMS and backlight after resume.
+
+Active idle timeouts in `hypr/hypridle.conf`:
+
+- **15s** (while `hyprlock` is running): dim displays to backlight 0
+- **5m**: auto-lock and dim displays
+- **10m**: suspend (`systemctl suspend`)
+
+### AMD HawkPoint GPU stability
+
+On the Acer Aspire A15-41M (AMD HawkPoint / DCN 3.1.4 integrated GPU), two
+system-level settings sit outside `~/.config` alongside the compositor
+mitigations tracked here (`direct_scanout = 0` in `hypr/hyprland.lua` and
+backlight-0 blanking in `hypr/screen-blank.sh`):
+
+1. **Kernel parameters (disable PSR and `gfxoff`):** `SMU: No response` /
+   `Failed to disable gfxoff!` hangs leave both the GPU and ACPI `ALIB` wedged.
+   On Fedora, apply both flags across all kernels and reboot:
+
+   ```sh
+   sudo grubby --update-kernel=ALL --args="amdgpu.dcdebugmask=0x10 amdgpu.ppfeaturemask=0xfff73fff"
+   ```
+
+   (`0xfff73fff` clears only `PP_GFXOFF_MASK` (`0x8000`) from this GPU's default
+   `0xfff7bfff` mask. To revert: `sudo grubby --update-kernel=ALL --remove-args="amdgpu.ppfeaturemask"`.)
+
+2. **Mattermost hardware acceleration:** Set `"enableHardwareAcceleration": false`
+   in `~/.var/app/com.mattermost.Desktop/config/Mattermost/config.json` (its
+   Electron GPU process was the most frequent trigger for `ring gfx_0.0.0 timeout`
+   hangs).
+
+3. **BIOS updates:** Keep the laptop BIOS up to date, as AMD SMU firmware and
+   ACPI `ALIB` methods ship inside the BIOS rather than `linux-firmware`.
 
 ### Terminals survive the lock screen
 
@@ -314,9 +350,6 @@ so a GUI crash only closes the window:
 - `hypridle.conf`'s `lock_cmd` runs `hypr/wezterm-reattach.sh` once hyprlock
   exits. If the GUI died while locked and the mux still has panes, the script
   reopens them on its own.
-
-Idle timeouts (lock, blank, suspend) are present in the config but commented
-out; uncomment a `listener` block to enable one.
 
 Note the dispatcher syntax. This configuration uses Hyprland's Lua API, where
 `hyprctl dispatch dpms off` is parsed as Lua and fails. The working form is:

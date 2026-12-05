@@ -9,13 +9,14 @@ start_panel_app() {
         return
     fi
     if ! pgrep -u "$(id -u)" -x "$1" >/dev/null; then
-        "$@" >>"$panel_state/$1.log" 2>&1 &
+        "$@" >"$panel_state/$1.log" 2>&1 &
     fi
 }
 
 start_waybar() (
     # Keep one supervisor per desktop session, including across config reloads.
     flock -n 9 || exit 0
+    exec >"$panel_state/waybar.log" 2>&1
     display_socket="${XDG_RUNTIME_DIR:?}/${WAYLAND_DISPLAY:?}"
     while [ -S "$display_socket" ]; do
         if pgrep -u "$(id -u)" -x waybar >/dev/null; then
@@ -23,7 +24,8 @@ start_waybar() (
             continue
         fi
         printf '\nStarting Waybar: %s\n' "$(date -Is)"
-        waybar
+        # Discard stdout (Waybar's battery module spams status lines); keep stderr.
+        waybar >/dev/null
         printf 'Waybar exited with status %s; retrying in 2 seconds\n' "$?"
         sleep 2
     done
@@ -52,6 +54,6 @@ fi
 systemctl --user start hypr-wallpaper.service
 python3 "$HOME/.config/waybar/workspace-status.py" --init >>"$panel_state/workspaces.log" 2>&1
 python3 "$HOME/.config/waybar/workspace-status.py" >>"$panel_state/workspaces.log" 2>&1 &
-start_waybar >>"$panel_state/waybar.log" 2>&1 &
+start_waybar &
 start_panel_app nm-applet --indicator
 start_panel_app blueman-applet
