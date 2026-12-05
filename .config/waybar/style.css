@@ -1,108 +1,276 @@
-/* Waybar - omarchy-style flat bar.
- * Colours come from ~/.config/theme/palette.toml via `theme-apply`.
- * Omarchy's language: no pills, no radius, solid ground, separation by
- * margin. The solid background is deliberate -- a transparent bar over a
- * bright wallpaper is what washed the old pills out.
- * Icons are the Material Design (nf-md) set: one optical weight and width
- * across every module, which Solitude's flat greys depend on to stay even. */
+/* Waybar - HyprValley Nature slim floating pill bar.
+ * Colours come from ~/.config/theme/palette.toml via `theme-apply`
+ * (imported from colors.css — zero raw hex values here, so switching themes
+ * via Super+Shift+T continues to recolour the entire bar). */
 @import url("colors.css");
 
 * {
   font-family: "JetBrains Mono", "Symbols Nerd Font Mono", "Noto Sans", sans-serif;
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 600;
   min-height: 0;
   border: none;
-  border-radius: 0;
   box-shadow: none;
-  transition: color 140ms ease;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, min-width 160ms ease;
 }
 
 window#waybar {
-  background: @bg;
-  color: @fg;
-  border-bottom: 1px solid @outline;
-}
-
-.modules-left  { margin-left: 6px; }
-.modules-right { margin-right: 6px; }
-
-/* ── launcher ─────────────────────────────────────────── */
-#custom-launcher {
-  color: @accent;
-  font-size: 14px;
-  margin: 0 12px 0 4px;
-}
-#custom-launcher:hover { color: @accent_dim; }
-
-/* ── workspaces: bare numerals, omarchy-style ─────────── */
-.workspace-button {
-  color: @bar_idle;
-  padding: 0 6px;
-  margin: 0 1px;
-  min-width: 9px;
   background: transparent;
-}
-.workspace-button.active { color: @accent; font-weight: 700; }
-.workspace-button:hover  { color: @fg; }
-
-/* ── transport button ─────────────────────────────────── */
-/* Icon-only play/pause. Accent while playing so it reads as live;
-   recedes when paused. Hides itself when no player is running. */
-#mpris {
-  color: @accent;
-  margin: 0 10px;
-  padding: 0 4px;
-  font-size: 14px;
-}
-#mpris.paused  { color: @bar_idle; }
-#mpris.stopped { color: @bar_idle; }
-#mpris:hover   { color: @fg; }
-
-/* ── clock ────────────────────────────────────────────── */
-#clock { color: @fg; font-weight: 700; }
-
-/* ── readouts: margin-separated, not boxed ────────────── */
-#cpu, #memory, #temperature, #backlight, #custom-backlight,
-#wireplumber, #network, #bluetooth, #battery {
-  color: @bar_value;
-  margin: 0 7px;
-}
-#cpu:hover, #memory:hover, #temperature:hover, #backlight:hover, #custom-backlight:hover,
-#wireplumber:hover, #network:hover, #bluetooth:hover, #battery:hover {
   color: @fg;
 }
 
-/* state is colour, so it reads at a glance without a badge */
-#temperature.warning, #battery.warning { color: @warning; }
-#temperature.critical, #battery.critical { color: @error; }
-#battery.charging { color: @success; }
-#wireplumber.muted { color: @bar_idle; }
-#network.disconnected { color: @error; }
+/* ── floating pill containers ─────────────────────────── */
+#clock,
+#hardware,
+#av,
+#connectivity,
+#power-state {
+  background: @bg_selected;
+  color: @fg;
+  border: 1px solid @outline;
+  border-radius: 7px;
+  padding: 0 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
 
-#custom-notifications { color: @bar_value; margin: 0 7px; }
+/* ── launcher: dark pine anchor pill on the far left ──── */
+#custom-launcher {
+  background: @bg_deep;
+  color: @accent_dim;
+  border: 1px solid @outline;
+  border-radius: 7px;
+  font-size: 13px;
+  padding: 0 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+#custom-launcher:hover {
+  background: @accent;
+  color: @accent_text;
+  border-color: @accent_dim;
+}
 
-/* keep-awake: dim eye when off, accent when auto-lock is paused */
-/* power profile: accent when boosted, success when saving */
-#power-profiles-daemon { color: @bar_value; margin: 0 7px; }
-#power-profiles-daemon.performance { color: @accent; }
-#power-profiles-daemon.power-saver { color: @success; }
-#power-profiles-daemon:hover { color: @fg; }
+/* ── clock pill ───────────────────────────────────────── */
+#clock {
+  padding: 0 9px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+}
+#clock:hover {
+  background: @accent;
+  color: @accent_text;
+  border-color: @accent_dim;
+}
 
-#custom-keep-awake { color: @bar_value; margin: 0 7px; }
-#custom-keep-awake.on { color: @accent; }
-#custom-keep-awake:hover { color: @fg; }
-#custom-notifications:hover { color: @accent; }
+/* ── media transport pill ─────────────────────────────── */
+#mpris {
+  background: @bg_selected;
+  color: @accent_dim;
+  border: 1px solid @outline;
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 0 7px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+#mpris.paused {
+  background: @bg_deep;
+  color: @fg_muted;
+  border-color: @outline_inactive;
+}
+#mpris.stopped {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+#mpris:hover {
+  background: @accent;
+  color: @accent_text;
+  border-color: @accent_dim;
+}
 
-#tray { margin: 0 8px; }
-#tray menu { background: @bg_dim; color: @fg; border: 1px solid @outline; }
+/* ── workspaces: compact dark-pine circles -> expanding teal pills ── */
+#workspaces {
+  background: transparent;
+  padding: 0;
+}
 
-#custom-power { color: @error; margin: 0 6px 0 8px; }
-#custom-power:hover { color: @accent; }
+.workspace-button {
+  background: @bg_deep;
+  color: @fg;
+  border: 1px solid @outline_inactive;
+  border-radius: 999px;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0 5px;
+  margin: 1px 2px;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.workspace-button:hover {
+  background: @bg_selected;
+  color: @accent_dim;
+  border-color: @accent;
+}
+
+/* Active on a monitor (visible) */
+.workspace-button.active {
+  background: @bg_selected;
+  color: @fg;
+  border: 1px solid @accent_dim;
+  min-width: 26px;
+  font-weight: 800;
+}
+
+/* Active on the currently focused monitor */
+.workspace-button.focused {
+  background: @accent;
+  color: @accent_text;
+  border: 1px solid @accent_dim;
+  min-width: 30px;
+  font-weight: 800;
+}
+
+/* ── inner readouts inside right-side pill groups ─────── */
+#cpu,
+#memory,
+#temperature,
+#backlight,
+#custom-backlight,
+#wireplumber,
+#network,
+#bluetooth,
+#battery,
+#power-profiles-daemon,
+#custom-keep-awake {
+  background: transparent;
+  color: @fg;
+  padding: 0 5px;
+  margin: 1px 0;
+  border-radius: 5px;
+}
+
+#cpu:hover,
+#memory:hover,
+#temperature:hover,
+#backlight:hover,
+#custom-backlight:hover,
+#wireplumber:hover,
+#network:hover,
+#bluetooth:hover,
+#battery:hover,
+#power-profiles-daemon:hover,
+#custom-keep-awake:hover {
+  background: alpha(@accent, 0.32);
+  color: @accent_dim;
+}
+
+/* ── live states inside pills ─────────────────────────── */
+#temperature.warning,
+#battery.warning {
+  color: @warning;
+}
+
+#temperature.critical,
+#battery.critical {
+  background: @error;
+  color: @accent_text;
+  font-weight: 700;
+}
+
+#battery.charging {
+  color: @success;
+}
+
+#wireplumber.muted {
+  color: @fg_muted;
+}
+
+#network.disconnected {
+  color: @error;
+}
+
+#bluetooth.disabled,
+#bluetooth.off {
+  color: @fg_muted;
+}
+
+#power-profiles-daemon.performance {
+  color: @warning;
+}
+
+#power-profiles-daemon.power-saver {
+  color: @success;
+}
+
+#custom-keep-awake.on {
+  background: alpha(@accent_dim, 0.18);
+  color: @accent_dim;
+}
+
+/* ── system tray pill (collapses cleanly when empty) ──── */
+#tray {
+  background: @bg_deep;
+  border: 1px solid @outline_inactive;
+  border-radius: 7px;
+  padding: 0 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+#tray.empty {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+#tray menu {
+  background: @bg_dim;
+  color: @fg;
+  border: 1px solid @outline;
+  border-radius: 8px;
+}
+
+/* ── notifications & power anchor pill on far right ───── */
+#actions {
+  background: @bg_deep;
+  border: 1px solid @outline;
+  border-radius: 7px;
+  padding: 0 3px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+#custom-notifications {
+  color: @fg;
+  padding: 0 6px;
+  margin: 1px 0;
+  border-radius: 5px;
+  font-size: 12px;
+}
+#custom-notifications:hover {
+  background: @bg_selected;
+  color: @accent_dim;
+}
+
+#custom-power {
+  color: @error;
+  padding: 0 6px;
+  margin: 1px 0;
+  border-radius: 5px;
+  font-size: 12px;
+}
+#custom-power:hover {
+  background: @error;
+  color: @accent_text;
+}
 
 /* ── tooltips ─────────────────────────────────────────── */
 tooltip {
   background: @bg_dim;
   border: 1px solid @outline;
-  border-radius: 6px;
+  border-radius: 8px;
 }
-tooltip label { color: @fg; padding: 6px 8px; }
+tooltip label {
+  color: @fg;
+  padding: 5px 8px;
+}

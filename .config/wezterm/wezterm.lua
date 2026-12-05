@@ -18,9 +18,9 @@ config.font = wezterm.font_with_fallback({
 config.font_size = 11.5
 config.line_height = 1.1
 
--- Surface: matches the Hyprland window treatment
-config.window_background_opacity = 0.95
-config.window_padding = { left = 14, right = 14, top = 12, bottom = 10 }
+-- Surface: matches the Hyprland window treatment and translucent Nature aesthetic
+config.window_background_opacity = 0.88
+config.window_padding = { left = 16, right = 16, top = 14, bottom = 12 }
 config.window_decorations = "NONE"
 
 -- Tab bar: slim, themed by the generated scheme

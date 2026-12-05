@@ -158,7 +158,7 @@ hl.env("GTK_THEME", "Breeze-Dark")
 hl.config({
     general = {
         gaps_in  = 4,
-        gaps_out = 3,
+        gaps_out = 5,
 
         border_size = 2,
 
@@ -177,29 +177,28 @@ hl.config({
     },
 
     decoration = {
-        -- Mochi corners: a superellipse, not a circular arc. rounding_power
-        -- above 2 straightens the sides and tightens the turn, which is the
-        -- squircle profile Apple uses for app icons -- it reads softer than a
-        -- true circle. Past ~5 it starts looking square again.
-        rounding       = 24,
-        rounding_power = 3,
+        -- Crisp HyprValley-inspired squircle corners.
+        rounding       = 14,
+        rounding_power = 2.5,
 
-        -- Change transparency of focused and unfocused windows
+        -- Subtle depth for unfocused windows while keeping active content crisp.
         active_opacity   = 1.0,
-        inactive_opacity = 1.0,
+        inactive_opacity = 0.96,
 
         shadow = {
             enabled      = true,
-            range        = 18,
+            range        = 20,
             render_power = 3,
             color        = theme.shadow,
         },
 
         blur = {
-            enabled   = true,
-            size      = 6,
-            passes    = 1,
-            vibrancy  = 0.1696,
+            enabled           = true,
+            size              = 8,
+            passes            = 2,
+            new_optimizations = true,
+            ignore_opacity    = true,
+            vibrancy          = 0.20,
         },
     },
 

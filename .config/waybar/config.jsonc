@@ -1,44 +1,35 @@
-// Waybar - omarchy-style flat bar, identical on both outputs.
+// Waybar - HyprValley Nature floating pill bar, identical on both outputs.
 // Colours live in colors.css, generated from ~/.config/theme/palette.toml.
-// Module definitions (formats, tooltips, click actions) are unchanged.
+// All 17 modules/buttons and every click/scroll/signal action are preserved.
 // Brightness: the laptop bar uses the built-in backlight module on amdgpu_bl1;
 // the desktop bar drives the AOC over DDC/CI via ~/.config/hypr/brightness.sh.
-// mpris is icon-only: a transport button, no track title.
-// wireplumber: compact readout, scroll adjusts, click mutes.
 [
   {
     "name": "desktop",
     "output": "HDMI-A-1",
     "layer": "top",
     "position": "top",
-    "height": 28,
-    "spacing": 0,
-    "margin-top": 0,
-    "margin-left": 0,
-    "margin-right": 0,
+    "height": 24,
+    "spacing": 5,
+    "margin-top": 4,
+    "margin-left": 8,
+    "margin-right": 8,
     "margin-bottom": 0,
     "modules-left": [
       "custom/launcher",
-      "group/workspaces",
+      "clock",
       "mpris"
     ],
     "modules-center": [
-      "clock"
+      "group/workspaces"
     ],
     "modules-right": [
-      "cpu",
-      "memory",
-      "temperature",
-      "custom/backlight",
-      "wireplumber",
-      "network",
-      "bluetooth",
-      "battery",
-      "power-profiles-daemon",
-      "custom/keep-awake",
-      "custom/notifications",
+      "group/hardware",
+      "group/av",
+      "group/connectivity",
+      "group/power-state",
       "tray",
-      "custom/power"
+      "group/actions"
     ],
     "group/workspaces": {
       "orientation": "horizontal",
@@ -50,14 +41,51 @@
         "custom/workspace5"
       ]
     },
+    "group/hardware": {
+      "orientation": "horizontal",
+      "modules": [
+        "cpu",
+        "memory",
+        "temperature"
+      ]
+    },
+    "group/av": {
+      "orientation": "horizontal",
+      "modules": [
+        "custom/backlight",
+        "wireplumber"
+      ]
+    },
+    "group/connectivity": {
+      "orientation": "horizontal",
+      "modules": [
+        "network",
+        "bluetooth"
+      ]
+    },
+    "group/power-state": {
+      "orientation": "horizontal",
+      "modules": [
+        "battery",
+        "power-profiles-daemon",
+        "custom/keep-awake"
+      ]
+    },
+    "group/actions": {
+      "orientation": "horizontal",
+      "modules": [
+        "custom/notifications",
+        "custom/power"
+      ]
+    },
     "cpu": {
       "interval": 5,
-      "format": "󰻠  {usage}%",
+      "format": "󰻠 {usage}%",
       "tooltip-format": "CPU usage: {usage}%"
     },
     "memory": {
       "interval": 5,
-      "format": "󰍛  {percentage}%",
+      "format": "󰍛 {percentage}%",
       "tooltip-format": "{used:.1f} / {total:.1f} GiB used"
     },
     "wireplumber": {
@@ -75,7 +103,7 @@
       "tooltip-format": "{node_name}\nScroll: volume · Click: mute · Right-click: sound settings"
     },
     "clock": {
-      "format": "{:%a, %d %b  ·  %H:%M}",
+      "format": "󰥔 {:%H:%M   󰃭 %a %d %b}",
       "tooltip-format": "{:%A, %d %B %Y}\n{calendar}",
       "calendar": {
         "mode": "month",
@@ -84,8 +112,8 @@
       }
     },
     "network": {
-      "format-wifi": "󰖩  {signalStrength}%",
-      "format-ethernet": "󰈀  Online",
+      "format-wifi": "󰖩 {signalStrength}%",
+      "format-ethernet": "󰈀 Online",
       "format-linked": "󰈀",
       "format-disconnected": "󰖪",
       "tooltip-format": "{essid}\n{ifname}: {ipaddr}\nClick: connection manager · Right-click: advanced settings",
@@ -96,7 +124,7 @@
     "bluetooth": {
       "format": "󰂯",
       "tooltip-format": "Bluetooth: {status}",
-      "format-connected": "󰂱  {num_connections}",
+      "format-connected": "󰂱 {num_connections}",
       "tooltip-format-connected": "{device_enumerate}",
       "format-disabled": "󰂲",
       "format-off": "󰂲",
@@ -109,7 +137,7 @@
         "warning": 25,
         "critical": 10
       },
-      "format": "{icon}  {capacity}%",
+      "format": "{icon} {capacity}%",
       "format-icons": [
         "󰁺",
         "󰁼",
@@ -117,8 +145,8 @@
         "󰂀",
         "󰁹"
       ],
-      "format-charging": "󰂄  {capacity}%",
-      "format-full": "󰁹  {capacity}%",
+      "format-charging": "󰂄 {capacity}%",
+      "format-full": "󰁹 {capacity}%",
       "tooltip-format": "{capacity}% · {timeTo}"
     },
     "power-profiles-daemon": {
@@ -146,8 +174,8 @@
       "on-click": "swaync-client -t"
     },
     "tray": {
-      "icon-size": 18,
-      "spacing": 10
+      "icon-size": 14,
+      "spacing": 6
     },
     "custom/power": {
       "format": "󰐥",
@@ -157,7 +185,7 @@
     "custom/backlight": {
       "exec": "sh ~/.config/hypr/brightness.sh get HDMI-A-1",
       "signal": 9,
-      "format": "󰃠  {}%",
+      "format": "󰃠 {}%",
       "tooltip": true,
       "tooltip-format": "External monitor brightness over DDC/CI\nLeft-click / scroll up: brighter (+5%)\nRight-click / scroll down: dimmer (-5%)",
       "on-scroll-up": "sh ~/.config/hypr/brightness.sh on HDMI-A-1 up",
@@ -189,7 +217,7 @@
       "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
       "input-filename": "temp1_input",
       "interval": 10,
-      "format": "󰔏  {temperatureC}°C",
+      "format": "󰔏 {temperatureC}°C",
       "tooltip-format": "CPU temperature (AMD Tctl): {temperatureC}°C",
       "warning-threshold": 80,
       "critical-threshold": 95
@@ -230,34 +258,27 @@
     "output": "eDP-1",
     "layer": "top",
     "position": "top",
-    "height": 28,
-    "spacing": 0,
-    "margin-top": 0,
-    "margin-left": 0,
-    "margin-right": 0,
+    "height": 24,
+    "spacing": 5,
+    "margin-top": 4,
+    "margin-left": 8,
+    "margin-right": 8,
     "margin-bottom": 0,
     "modules-left": [
       "custom/launcher",
-      "group/workspaces",
+      "clock",
       "mpris"
     ],
     "modules-center": [
-      "clock"
+      "group/workspaces"
     ],
     "modules-right": [
-      "cpu",
-      "memory",
-      "temperature",
-      "backlight",
-      "wireplumber",
-      "network",
-      "bluetooth",
-      "battery",
-      "power-profiles-daemon",
-      "custom/keep-awake",
-      "custom/notifications",
+      "group/hardware",
+      "group/av",
+      "group/connectivity",
+      "group/power-state",
       "tray",
-      "custom/power"
+      "group/actions"
     ],
     "group/workspaces": {
       "orientation": "horizontal",
@@ -269,14 +290,51 @@
         "custom/workspace10"
       ]
     },
+    "group/hardware": {
+      "orientation": "horizontal",
+      "modules": [
+        "cpu",
+        "memory",
+        "temperature"
+      ]
+    },
+    "group/av": {
+      "orientation": "horizontal",
+      "modules": [
+        "backlight",
+        "wireplumber"
+      ]
+    },
+    "group/connectivity": {
+      "orientation": "horizontal",
+      "modules": [
+        "network",
+        "bluetooth"
+      ]
+    },
+    "group/power-state": {
+      "orientation": "horizontal",
+      "modules": [
+        "battery",
+        "power-profiles-daemon",
+        "custom/keep-awake"
+      ]
+    },
+    "group/actions": {
+      "orientation": "horizontal",
+      "modules": [
+        "custom/notifications",
+        "custom/power"
+      ]
+    },
     "cpu": {
       "interval": 5,
-      "format": "󰻠  {usage}%",
+      "format": "󰻠 {usage}%",
       "tooltip-format": "CPU usage: {usage}%"
     },
     "memory": {
       "interval": 5,
-      "format": "󰍛  {percentage}%",
+      "format": "󰍛 {percentage}%",
       "tooltip-format": "{used:.1f} / {total:.1f} GiB used"
     },
     "wireplumber": {
@@ -294,7 +352,7 @@
       "tooltip-format": "{node_name}\nScroll: volume · Click: mute · Right-click: sound settings"
     },
     "clock": {
-      "format": "{:%a, %d %b  ·  %H:%M}",
+      "format": "󰥔 {:%H:%M   󰃭 %a %d %b}",
       "tooltip-format": "{:%A, %d %B %Y}\n{calendar}",
       "calendar": {
         "mode": "month",
@@ -303,8 +361,8 @@
       }
     },
     "network": {
-      "format-wifi": "󰖩  {signalStrength}%",
-      "format-ethernet": "󰈀  Online",
+      "format-wifi": "󰖩 {signalStrength}%",
+      "format-ethernet": "󰈀 Online",
       "format-linked": "󰈀",
       "format-disconnected": "󰖪",
       "tooltip-format": "{essid}\n{ifname}: {ipaddr}\nClick: connection manager · Right-click: advanced settings",
@@ -315,7 +373,7 @@
     "bluetooth": {
       "format": "󰂯",
       "tooltip-format": "Bluetooth: {status}",
-      "format-connected": "󰂱  {num_connections}",
+      "format-connected": "󰂱 {num_connections}",
       "tooltip-format-connected": "{device_enumerate}",
       "format-disabled": "󰂲",
       "format-off": "󰂲",
@@ -328,7 +386,7 @@
         "warning": 25,
         "critical": 10
       },
-      "format": "{icon}  {capacity}%",
+      "format": "{icon} {capacity}%",
       "format-icons": [
         "󰁺",
         "󰁼",
@@ -336,8 +394,8 @@
         "󰂀",
         "󰁹"
       ],
-      "format-charging": "󰂄  {capacity}%",
-      "format-full": "󰁹  {capacity}%",
+      "format-charging": "󰂄 {capacity}%",
+      "format-full": "󰁹 {capacity}%",
       "tooltip-format": "{capacity}% · {timeTo}"
     },
     "power-profiles-daemon": {
@@ -365,8 +423,8 @@
       "on-click": "swaync-client -t"
     },
     "tray": {
-      "icon-size": 18,
-      "spacing": 10
+      "icon-size": 14,
+      "spacing": 6
     },
     "custom/power": {
       "format": "󰐥",
@@ -375,7 +433,7 @@
     },
     "backlight": {
       "device": "amdgpu_bl1",
-      "format": "󰃠  {percent}%",
+      "format": "󰃠 {percent}%",
       "tooltip-format": "Laptop screen brightness: {percent}%\nLeft-click / scroll up: brighter (+5%)\nRight-click / scroll down: dimmer (-5%)",
       "on-scroll-up": "sh ~/.config/hypr/brightness.sh on eDP-1 up",
       "on-scroll-down": "sh ~/.config/hypr/brightness.sh on eDP-1 down",
@@ -406,7 +464,7 @@
       "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
       "input-filename": "temp1_input",
       "interval": 10,
-      "format": "󰔏  {temperatureC}°C",
+      "format": "󰔏 {temperatureC}°C",
       "tooltip-format": "CPU temperature (AMD Tctl): {temperatureC}°C",
       "warning-threshold": 80,
       "critical-threshold": 95

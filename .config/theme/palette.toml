@@ -9,119 +9,106 @@
 #   roles     semantic UI names -> palette keys
 #   terminal  the 16 ANSI slots -> palette keys
 #   extra     odds and ends that aren't surfaces
-#
-# Renderers only ever read roles/terminal/extra, never palette keys directly,
-# so any palette works as long as the three mapping blocks are filled in.
 # ============================================================================
 
-name = "Osaka Jade"
-wallpaper = "osaka-jade-glowing-city.jpg"   # upstream BG1, "Glowing City"
+name = "HyprValley Nature"
+wallpaper = "hyprvalley-nature-green-sunset.jpg"
 
-# --- Osaka Jade -- deep green-black ground, sage-jade accent, warm parchment
-# text. Palette verbatim from the upstream theme:
-# github.com/omacom/omarchy-osaka-jade-theme (colors.toml) -- the version
-# Omarchy shipped. Four values have no entry in that colors.toml and are taken
-# from the ancestor repo it was cut from,
-# github.com/Justikun/omarchy-osaka-jade-theme: the bright border, the cursor,
-# and ANSI slots 7 and 15 (marked below).
+# --- HyprValley Nature -- deep pine-void ground (#001011), signature valley
+# teal (#104C51), sunlit cream-yellow (#FEFEB1 / #EEF2C8), and Firewatch
+# mountain-canopy greens (#3E9E8E / #C6E78E). Ported from
+# github.com/AdiKsOnDev/HyprValley (Templates/Nature).
 [palette]
-accent             = "#509475"   # the sage-jade accent
-border_bright      = "#71CEAD"   # Justikun hyprland.conf col.active_border
-selection          = "#32473B"
-muted              = "#53685B"
+# Signature HyprValley Nature anchors (verbatim from upstream)
+pine_void          = "#001011"   # colors.rasi background / swaylock inside
+valley_teal        = "#104C51"   # wb-act-bg / rofi selection / swaylock ring
+sunlight_cream     = "#FEFEB1"   # wb-act-fg / rofi foreground
+berry_crimson      = "#88373E"   # wb-hvr-bg / swaylock key-hl
 
-background         = "#111c18"
-dark_background    = "#0c1512"
-darker_background  = "#090f0d"
-lighter_background = "#23372B"
+# Ground & surface ramp
+deep_forest        = "#051518"   # dark cards, tooltips, tab bar
+forest_ground      = "#081A1D"   # primary window/terminal surface
+pine_surface       = "#0D2D31"   # raised buttons, slider troughs
+teal_edge          = "#1E6B70"   # crisp borders & dividers
+pine_muted_edge    = "#143A3E"   # inactive window borders
 
-foreground         = "#C1C497"   # warm parchment
-dark_foreground    = "#81B8A8"
-light_foreground   = "#D6D5BC"
-bright_foreground  = "#F7E8B2"
+# Foreground ramp
+foreground         = "#EEF2C8"   # warm pale sunlight-cream (high readability)
+mist_sage          = "#8FB8A8"   # secondary / muted labels
+moss_dim           = "#527A72"   # comments / disabled / idle
 
-red                = "#FF5345"
-yellow             = "#459451"
-orange             = "#a2734b"
-green              = "#549e6a"
-cyan               = "#2DD5B7"
-blue               = "#509475"
-magenta            = "#D2689C"
-brown              = "#513925"
+# Accents sampled from green-sunset.jpg mountain ridges & sky
+emerald_accent     = "#3E9E8E"   # primary focus accent (bridges teal -> forest)
+sunlit_lime        = "#C6E78E"   # sky glow highlight (second border stop, hover)
+meadow_green       = "#569E6C"   # mid-mountain pine green
+meadow_bright      = "#7ED48C"   # bright canopy green
 
-bright_red         = "#db9f9c"
-bright_yellow      = "#E5C736"
-bright_green       = "#63b07a"
-bright_cyan        = "#8CD3CB"
-bright_blue        = "#ACD4CF"
-bright_magenta     = "#75bbb3"
-
-# ANSI slots 7 and 15 have no key in the shipped colors.toml. Both come from
-# Justikun's alacritty.toml/kitty.conf, kept as their own values so the 16
-# slots stay verbatim -- slot 15 really is a green upstream, not a white.
-ansi_white         = "#F6F5DD"   # color7
-ansi_bright_white  = "#9EEBB3"   # color15
-
-cursor_color       = "#D7C995"   # Justikun kitty.conf `cursor`
+# Semantic & ANSI spectrum tuned to the dark pine ground
+coral_red          = "#E56B6F"
+bright_red         = "#F29194"
+amber_gold         = "#E8BE62"
+bright_yellow      = "#FEFEB1"
+glacier_blue       = "#5EAEC2"
+bright_blue        = "#8FD3E0"
+orchid_magenta     = "#C589C9"
+bright_magenta     = "#DFB0E3"
+river_cyan         = "#52C7B8"
+bright_cyan        = "#8FE6DA"
+ansi_white         = "#D8E6D2"
+ansi_bright_white  = "#F7FAE8"
 
 # --- Semantic UI roles ------------------------------------------------------
-# The shipped theme carries no hyprland.conf, so Omarchy draws borders from
-# `accent` alone. Rendered here as the two-stop gradient this config uses,
-# closing on the brighter jade the ancestor repo set as its active border.
 [roles]
-accent           = "accent"              # borders, active workspace, launcher
-accent_dim       = "border_bright"       # second gradient stop; hover states
-accent_text      = "darker_background"   # text drawn ON an accent fill
+accent           = "emerald_accent"     # borders, active focus, launcher match
+accent_dim       = "sunlit_lime"        # second gradient stop, OSD progress, glow
+accent_text      = "pine_void"          # dark text drawn ON bright accent fills
 
-bg               = "background"
-bg_dim           = "dark_background"
-bg_deep          = "darker_background"
-bg_raised        = "lighter_background"
-bg_selected      = "selection"
+bg               = "forest_ground"      # terminal & primary app surface
+bg_dim           = "deep_forest"        # cards, tooltips, tab bar
+bg_deep          = "pine_void"          # deepest pine black (ws circles, shadows)
+bg_raised        = "pine_surface"       # raised surfaces, buttons, troughs
+bg_selected      = "valley_teal"        # signature #104C51 pill/selection fill
 
-fg               = "foreground"
-fg_muted         = "dark_foreground"
-fg_disabled      = "muted"
-outline          = "selection"            # visible edge: cards, bar, boxes
-outline_inactive = "lighter_background"   # one step back: unfocused edges
+fg               = "foreground"         # primary readable cream-sage text
+fg_muted         = "mist_sage"          # secondary text
+fg_disabled      = "moss_dim"           # comments, disabled, dim guides
+outline          = "teal_edge"          # visible crisp edges
+outline_inactive = "pine_muted_edge"    # unfocused window borders
 
-# Jade pulls yellow and green close together (#459451 / #549e6a), so `warning`
-# takes the theme's one bright gold instead of its ANSI yellow; the terminal
-# block below keeps that slot verbatim.
-error            = "red"
-warning          = "bright_yellow"
-success          = "green"
-info             = "cyan"
+error            = "coral_red"
+warning          = "amber_gold"
+success          = "meadow_bright"
+info             = "river_cyan"
 
-# --- Terminal: the 16 ANSI slots (verbatim from Justikun kitty.conf) --------
+# --- Terminal: the 16 ANSI slots --------------------------------------------
 [terminal]
-black          = "lighter_background"  # color0
-red            = "red"                 # color1
-green          = "green"               # color2
-yellow         = "yellow"              # color3
-blue           = "blue"                # color4
-magenta        = "magenta"             # color5
-cyan           = "cyan"                # color6
-white          = "ansi_white"          # color7
-bright_black   = "muted"               # color8
-bright_red     = "bright_red"          # color9
-bright_green   = "bright_green"        # color10
-bright_yellow  = "bright_yellow"       # color11
-bright_blue    = "bright_blue"         # color12
-bright_magenta = "bright_magenta"      # color13
-bright_cyan    = "bright_cyan"         # color14
-bright_white   = "ansi_bright_white"   # color15
+black          = "pine_surface"
+red            = "coral_red"
+green          = "meadow_green"
+yellow         = "amber_gold"
+blue           = "glacier_blue"
+magenta        = "orchid_magenta"
+cyan           = "river_cyan"
+white          = "ansi_white"
+bright_black   = "moss_dim"
+bright_red     = "bright_red"
+bright_green   = "meadow_bright"
+bright_yellow  = "bright_yellow"
+bright_blue    = "bright_blue"
+bright_magenta = "bright_magenta"
+bright_cyan    = "bright_cyan"
+bright_white   = "ansi_bright_white"
 
 # --- Everything else --------------------------------------------------------
 [extra]
-cursor       = "cursor_color"   # upstream cursor = #D7C995
-link_visited = "magenta"
+cursor       = "sunlight_cream"
+link_visited = "orchid_magenta"
+folder       = "meadow_green"
 
 # --- Per-surface opacity ----------------------------------------------------
-# Upstream sets its borders with opaque rgb(), so both borders take ff.
 [opacity]
 border_active   = "ff"
-border_inactive = "ff"
-panel           = "f2"
-launcher        = "fa"
-terminal        = 0.95
+border_inactive = "cc"
+panel           = "ee"
+launcher        = "f0"
+terminal        = 0.88

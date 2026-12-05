@@ -162,7 +162,8 @@ are not ported.
 
 ## Saved palettes
 
-    palette-hermarchy.toml         Hermarchy (current)
+    palette-hyprvalley-nature.toml HyprValley Nature (current)
+    palette-hermarchy.toml         Hermarchy
     palette-osaka-jade.toml        Osaka Jade
     palette-solitude.toml          Solitude
     palette-aetheria.toml          Aetheria

@@ -5,34 +5,34 @@
 
 /* Non-colour tuning stays here and is safe to hand-edit. */
 :root {
-  --border-radius: 22px;
+  --border-radius: 14px;
   --font-size-body: 13px;
   --font-size-summary: 14px;
 }
-* { font-family: "Noto Sans", "Symbols Nerd Font Mono", sans-serif; }
-.control-center { border: 1px solid var(--outline); border-radius: 28px; padding: 14px; }
+* { font-family: "JetBrains Mono", "Noto Sans", "Symbols Nerd Font Mono", sans-serif; }
+.control-center { border: 1.5px solid var(--outline); border-radius: 18px; padding: 14px; }
 .widget { margin: 6px 0; }
 .widget-title { margin: 6px 4px 12px; }
-.widget-title > label { font-size: 22px; font-weight: 700; color: var(--fg); }
-.widget-title > button { background: var(--accent); color: var(--accent-text); border-radius: 18px; padding: 8px 14px; border: none; }
+.widget-title > label { font-size: 20px; font-weight: 700; color: var(--fg); }
+.widget-title > button { background: var(--accent); color: var(--accent-text); border-radius: 12px; padding: 8px 14px; border: none; font-weight: 700; }
 .widget-buttons-grid flowboxchild > button {
-  background: var(--bg-raised); color: var(--fg); border: none; border-radius: 20px;
-  min-height: 54px; margin: 2px; font-size: 12px; padding: 6px;
+  background: var(--bg-raised); color: var(--fg); border: 1px solid var(--outline); border-radius: 14px;
+  min-height: 52px; margin: 2px; font-size: 12px; padding: 6px;
 }
 .widget-buttons-grid flowboxchild > button:hover { background: var(--accent); color: var(--accent-text); }
 .widget-volume, .widget-backlight, .widget-dnd {
-  background: var(--bg-dim); border-radius: 22px; padding: 12px 16px;
+  background: var(--bg-dim); border: 1px solid var(--outline); border-radius: 14px; padding: 12px 16px;
 }
 .widget-slider label { color: var(--accent); font-size: 18px; }
 scale trough { background: var(--bg-raised); min-height: 8px; border-radius: 12px; }
-scale highlight { background: var(--accent); border-radius: 12px; }
+scale highlight { background: var(--accent-dim); border-radius: 12px; }
 scale slider { background: var(--fg); border: none; box-shadow: none; }
-.widget-dnd switch { background: var(--bg-raised); border-radius: 20px; }
+.widget-dnd switch { background: var(--bg-raised); border-radius: 16px; }
 .widget-dnd switch:checked { background: var(--accent); }
 .widget-dnd switch slider { background: var(--fg); border: none; }
-.widget-mpris .widget-mpris-player { border-radius: 24px; border: 1px solid var(--outline); }
-.notification { border-radius: 22px; }
+.widget-mpris .widget-mpris-player { border-radius: 16px; border: 1px solid var(--outline); }
+.notification { border-radius: 14px; border: 1px solid var(--outline); }
 .notification .summary { color: var(--fg); font-weight: 600; }
 .notification .body { color: var(--fg-muted); }
-.notification-action { border-radius: 14px; }
+.notification-action { border-radius: 10px; }
 .close-button { background: var(--bg-raised); color: var(--fg); }

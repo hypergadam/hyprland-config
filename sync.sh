@@ -51,6 +51,7 @@ set -- \
     theme/palette-aetheria.toml \
     theme/palette-osaka-jade.toml \
     theme/palette-hermarchy.toml \
+    theme/palette-hyprvalley-nature.toml \
     theme/theme-apply \
     theme/README.md \
     \
@@ -112,6 +113,10 @@ set -- \
     hypr/wallpapers/hermarchy-1-command.png \
     hypr/wallpapers/hermarchy-2-node.png \
     hypr/wallpapers/hermarchy-3-capabilities.png \
+    hypr/wallpapers/hyprvalley-nature-green-sunset.jpg \
+    hypr/wallpapers/hyprvalley-nature-ancient-mountain.jpg \
+    hypr/wallpapers/hyprvalley-nature-ai-gen-forest.jpeg \
+    hypr/wallpapers/hyprvalley-nature-weaver-home.png \
     \
     `# ---- systemd user units ----` \
     systemd/user/hypr-wallpaper.service \

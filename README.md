@@ -111,9 +111,9 @@ link colours. Renderers read only those mappings, never palette keys, so adding
 a theme is a data change rather than a code change. `theme-apply` refuses to run
 if a mapping points at a colour that does not exist.
 
-Saved palettes: `palette-hermarchy.toml` (current), `palette-osaka-jade.toml`,
-`palette-solitude.toml`, `palette-aetheria.toml`, `palette-akane.toml`, `palette-kanagawa.toml`,
-`palette-catppuccin-mocha.toml`. Switch with Super+Shift+T, or:
+Saved palettes: `palette-hyprvalley-nature.toml` (current), `palette-hermarchy.toml`,
+`palette-osaka-jade.toml`, `palette-solitude.toml`, `palette-aetheria.toml`, `palette-akane.toml`,
+`palette-kanagawa.toml`, `palette-catppuccin-mocha.toml`. Switch with Super+Shift+T, or:
 
 ```sh
 cp ~/.config/theme/palette-<name>.toml ~/.config/theme/palette.toml && theme-apply
@@ -135,12 +135,13 @@ without `hypr/theme.lua`.
 ## Hardware settings
 
 Appearance is driven entirely by `.config/theme/palette.toml` (see **Theming**
-below). The current palette is **Hermarchy**, ported from
-[omarchy-hermarchy-theme](https://github.com/archer-clawbot/omarchy-hermarchy-theme):
-near-black and monochrome, with cyan kept for highlights. **Osaka Jade**, ported from
-[omarchy-osaka-jade-theme](https://github.com/omacom/omarchy-osaka-jade-theme)
-(sage-jade accent on deep green-black), is one Super+Shift+T away. Waybar follows
-omarchy's flat language -- no pills, solid ground, separation by margin.
+below). The current palette is **HyprValley Nature**, inspired by
+[HyprValley](https://github.com/AdiKsOnDev/HyprValley) (`Templates/Nature`):
+deep pine-void (`#001011`), valley teal (`#104C51`), sunlit cream (`#EEF2C8`/`#FEFEB1`),
+and Firewatch emerald-lime accents (`#3E9E8E` → `#C6E78E`). **Hermarchy**, **Osaka Jade**,
+and other saved palettes remain one Super+Shift+T away. Waybar uses a slim floating-pill
+layout (24px height + 4px top margin, matching the previous 28px footprint) with circular
+dark-pine workspaces and grouped teal pills, keeping all 17 buttons intact.
 Keyboard layouts, shortcuts, monitor assignments and existing panel actions are preserved.
 
 The wallpaper `.config/hypr/wallpapers/material-you.jpg` comes from
@@ -152,6 +153,8 @@ saved in `THIRD_PARTY/HyprYou-LICENSE`. The original Orbital wallpaper is retain
 `THIRD_PARTY/OsakaJade-LICENSE`.
 The three `hermarchy-*.png` wallpapers are upstream Hermarchy's backgrounds; its
 MIT notice is in `THIRD_PARTY/Hermarchy-LICENSE`.
+The four `hyprvalley-nature-*` wallpapers come from
+[HyprValley](https://github.com/AdiKsOnDev/HyprValley) (`Templates/Nature/Wallpapers`).
 `swaybg` displays the wallpaper at login (system executable or `~/.local/bin/swaybg`).
 
 Hyprland starts the panel script automatically at login. The script keeps one
