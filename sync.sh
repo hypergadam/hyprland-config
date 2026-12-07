@@ -41,6 +41,8 @@ set -- \
     hypr/calculator.sh \
     hypr/power-profile.sh \
     hypr/battery-alert.sh \
+    hypr/app-launcher.py \
+    hypr/app-launcher.sh \
     \
     `# ---- theme system (SOURCE of truth) ----` \
     theme/palette.toml \
@@ -62,6 +64,7 @@ set -- \
     waybar/colors.css \
     swaync/colors.css \
     fuzzel/colors.ini \
+    hypr/launcher-colors.css \
     kitty/current-theme.conf \
     wezterm/colors/palette.toml \
     gtk-3.0/colors.css \
@@ -169,16 +172,17 @@ do
     [ -f "$scheme" ] && cp -p -- "$scheme" "$repo_dir/.local/share/color-schemes/"
 done
 
-# Home dotfiles live outside $config_dir but are part of this configuration:
-# .zshrc is what sources theme/shell-colors.sh and starts starship, so a clone
-# without it gets a themed prompt that nothing ever loads.
-home_files='.zshrc'
+# Home dotfiles and user scripts live outside $config_dir but are part of
+# this configuration: .zshrc sources theme/shell-colors.sh, runs sysinfo on
+# fresh interactive terminals, and starts starship.
+home_files='.zshrc .local/bin/sysinfo'
 for relative in $home_files
 do
     if [ ! -f "$HOME/$relative" ]; then
         printf 'Missing home dotfile: %s\n' "$HOME/$relative" >&2
         exit 1
     fi
+    mkdir -p "$repo_dir/$(dirname -- "$relative")"
     cp -p -- "$HOME/$relative" "$repo_dir/$relative"
 done
 

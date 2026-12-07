@@ -28,8 +28,15 @@ Colour is the exception: never hand-edit a generated `colors.*` file. Edit
 ## Programs used
 
 - Hyprland with Lua configuration support, Hyprlock, Waybar, Python 3
-- PyGObject, GTK 4, libadwaita and libnm introspection (Fedora: `python3-gobject`,
-  `gtk4`, `libadwaita`, `NetworkManager-libnm`), plus `nmcli` for connection actions
+- PyGObject, GTK 4, GTK4 Layer Shell, libadwaita and libnm introspection (Fedora:
+  `python3-gobject`, `gtk4`, `gtk4-layer-shell`, `libadwaita`, `NetworkManager-libnm`),
+  plus `nmcli` for connection actions
+- Two-pane `Super+Space` application launcher (`hypr/app-launcher.py` /
+  `hypr/app-launcher.sh`), running as a resident `SIGUSR1`-toggled layer-shell
+  daemon started by `start-panel.sh`, showing the active theme wallpaper beside
+  a palette-themed app list (Fuzzel remains used for dmenu menus)
+- Terminal welcome banner (`.local/bin/sysinfo`, Fedora ASCII logo + system
+  info) and Starship pill prompt (`starship.toml` with Fedora badge)
 - `flock` (util-linux), used to prevent duplicate Waybar supervisors
 - `swaybg`, used to display the wallpaper on every monitor
 - Fuzzel, WezTerm, kitty, Dolphin
@@ -98,6 +105,7 @@ small generated colour file each one pulls in:
 | Hyprland | `require("theme")` | `hypr/theme.lua` |
 | Hyprlock | `source =` | `hypr/theme-colors.conf` |
 | Waybar / SwayNC | `@import url()` | `*/colors.css` |
+| App launcher | `@import` / CSS vars | `hypr/launcher-colors.css` |
 | Fuzzel | `include=` | `fuzzel/colors.ini` |
 | WezTerm | `color_scheme =` | `wezterm/colors/palette.toml` |
 | kitty | `include` | `kitty/current-theme.conf` |
@@ -267,7 +275,9 @@ or left-click to brighten, scroll down or right-click to dim.
 MPRIS is an icon-only transport button: it shows a pause
 glyph while playing, a play glyph when paused, and hides itself when no player is
 running. Click toggles, right-click skips, scroll moves between tracks.
-The application button opens Fuzzel; existing keyboard shortcuts stay the same.
+The application button and `Super+Space` toggle the two-pane app launcher
+(`hypr/app-launcher.sh`); `Super+1..0` and `Super+Shift+1..0` also bind the
+numpad keys (`code:79`–`90`) regardless of NumLock or Shift state.
 Restore `.config/swaync/` alongside the other configs and reload SwayNC with
 `swaync-client -R` and `swaync-client -rs`.
 

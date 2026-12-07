@@ -15,7 +15,11 @@ scan_timeout = 30
 format = """
 $username\
 $hostname\
+[](fg:bg_raised)\
+$os\
+[](fg:bg_raised bg:accent)\
 $directory\
+[](fg:accent) \
 $git_branch\
 $git_status\
 $git_state\
@@ -31,6 +35,15 @@ $status\
 $cmd_duration\
 $line_break\
 $character"""
+
+[os]
+disabled = false
+style = "bg:bg_raised fg:bright_blue"
+format = "[ $symbol]($style)"
+
+[os.symbols]
+Fedora = " "
+Linux = " "
 
 # A faint dotted leader pushes timing and status to the right margin, so the
 # left side stays a stable "where am I" column no matter how long the line is.
@@ -55,17 +68,18 @@ style = "bold warning"
 format = "on [$hostname]($style) "
 
 [directory]
-style = "bold accent"
+style = "bold bg:accent fg:accent_text"
+home_symbol = " ~"
 truncation_length = 3
 truncate_to_repo = true
 truncation_symbol = "…/"
 read_only = " 󰌾"
-read_only_style = "error"
-format = "[$path]($style)[$read_only]($read_only_style) "
+read_only_style = "bold bg:accent fg:error"
+format = "[ $path ]($style)[$read_only]($read_only_style)"
 
 [git_branch]
-symbol = " "
-style = "fg_muted"
+symbol = " "
+style = "accent_dim"
 format = "on [$symbol$branch]($style) "
 
 [git_status]
@@ -87,19 +101,19 @@ style = "bold error"
 format = "\\([$state( $progress_current/$progress_total)]($style)\\) "
 
 [golang]
-symbol = " "
+symbol = " "
 style = "cyan"
 format = "via [$symbol$version]($style) "
 
 [nodejs]
-symbol = " "
+symbol = " "
 style = "success"
 format = "via [$symbol$version]($style) "
 detect_files = ["package.json", ".node-version", ".nvmrc"]
 detect_folders = ["node_modules"]
 
 [python]
-symbol = " "
+symbol = " "
 style = "warning"
 format = "via [$symbol$version]($style) "
 detect_extensions = ["py"]
@@ -107,12 +121,12 @@ detect_files = ["pyproject.toml", "requirements.txt", "setup.py", "tox.ini", ".p
 detect_folders = [".venv", "venv"]
 
 [rust]
-symbol = " "
+symbol = " "
 style = "accent"
 format = "via [$symbol$version]($style) "
 
 [docker_context]
-symbol = " "
+symbol = " "
 style = "info"
 format = "via [$symbol$context]($style) "
 only_with_files = true
@@ -126,7 +140,7 @@ detect_files = ["k8s.yaml", "kubernetes.yaml"]
 detect_folders = ["k8s", ".kube"]
 
 [jobs]
-symbol = " "
+symbol = "✦ "
 style = "magenta"
 number_threshold = 1
 format = "[$symbol$number]($style) "

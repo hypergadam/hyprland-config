@@ -196,7 +196,7 @@
     "custom/launcher": {
       "format": "",
       "tooltip-format": "Fedora · Applications · Super+Space",
-      "on-click": "fuzzel"
+      "on-click": "sh ~/.config/hypr/app-launcher.sh"
     },
     "mpris": {
       "format": "{status_icon}",
@@ -443,7 +443,7 @@
     "custom/launcher": {
       "format": "",
       "tooltip-format": "Fedora · Applications · Super+Space",
-      "on-click": "fuzzel"
+      "on-click": "sh ~/.config/hypr/app-launcher.sh"
     },
     "mpris": {
       "format": "{status_icon}",

@@ -207,3 +207,13 @@ agy-who() {
 alias hyper='_agy_use hyper'
 alias noo='_agy_use noo'
 export PATH="$HOME/.local/bin:$PATH"
+
+# ---- Welcome sysinfo ----
+# Show the Fedora Sys-Info banner once when opening an interactive terminal
+# window/tab, skipping embedded IDE/editor/agent shells and non-TTY sessions.
+if [[ -o interactive && -t 1 && "${TERM:-}" != "dumb" \
+   && -z "${NVIM:-}${VSCODE_PID:-}${VSCODE_INJECTION:-}${CLAUDECODE:-}${AI_AGENT:-}${CURSOR_TRACE_ID:-}${SYSINFO_SHOWN:-}" \
+   && ( "${TERM_PROGRAM:-}" == "WezTerm" || -n "${KITTY_WINDOW_ID:-}" || "$SHLVL" -le 2 ) ]]; then
+  export SYSINFO_SHOWN=1
+  (( $+commands[sysinfo] )) && sysinfo
+fi

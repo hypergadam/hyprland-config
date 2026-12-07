@@ -57,3 +57,7 @@ python3 "$HOME/.config/waybar/workspace-status.py" >>"$panel_state/workspaces.lo
 start_waybar &
 start_panel_app nm-applet --indicator
 start_panel_app blueman-applet
+
+if ! pgrep -u "$(id -u)" -f "app-launcher\.py" >/dev/null 2>&1; then
+    python3 "$HOME/.config/hypr/app-launcher.py" --daemon >"$panel_state/app-launcher.log" 2>&1 &
+fi

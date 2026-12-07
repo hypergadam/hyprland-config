@@ -69,7 +69,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "wezterm"
 local fileManager = "dolphin"
-local menu        = "fuzzel"
+local menu        = "sh ~/.config/hypr/app-launcher.sh"
 
 
 -------------------
@@ -426,7 +426,8 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh ~/.config/hypr/screenshot.sh 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 -- terminal.sh keeps shells in the WezTerm mux so a GUI crash (e.g. on lock) loses no tabs.
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("sh ~/.config/hypr/terminal.sh"), { description = "Terminal" })
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Close window" })
+-- close-window.sh closes only the focused WezTerm mux window instead of detaching all windows.
+local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("sh ~/.config/hypr/close-window.sh"), { description = "Close window" })
 -- closeWindowBind:set_enabled(false)
 -- Power menu, not a bare exit: power-menu.sh offers sleep/restart/shut down
 -- and confirms the destructive two. The old bind called `hyprshutdown`,
@@ -453,13 +454,18 @@ hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.resize({ x =  resizeStep, y
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.resize({ x = 0, y = -resizeStep, relative = true }), { description = "Resize: shorter", repeating = true })
 hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.resize({ x = 0, y =  resizeStep, relative = true }), { description = "Resize: taller", repeating = true })
 
--- Switch workspaces with mainMod + [0-9]
+-- Switch workspaces with mainMod + [0-9] (top row and numpad)
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
+-- Numpad binds use XKB keycodes so they work regardless of NumLock or Shift state.
+local numpadCodes = { "code:87", "code:88", "code:89", "code:83", "code:84", "code:85", "code:79", "code:80", "code:81", "code:90" }
 for i = 1, 10 do
     local key = tostring(i % 10) -- 10 maps to key 0
+    local kp  = numpadCodes[i]
     local workspace = tostring(i)
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = workspace }),   { description = "Go to workspace " .. workspace })
+    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = workspace }),       { description = "Go to workspace " .. workspace })
     hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = workspace }), { description = "Move window to workspace " .. workspace })
+    hl.bind(mainMod .. " + " .. kp,              hl.dsp.focus({ workspace = workspace }),       { description = "Go to workspace " .. workspace .. " (numpad)" })
+    hl.bind(mainMod .. " + SHIFT + " .. kp,      hl.dsp.window.move({ workspace = workspace }), { description = "Move window to workspace " .. workspace .. " (numpad)" })
 end
 
 -- Example special workspace (scratchpad)

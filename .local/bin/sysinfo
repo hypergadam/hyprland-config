@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+# HyprValley-styled Fedora system info banner for interactive terminals.
+set -u
+
+# Colours come from the active terminal's 16 ANSI slots (driven by
+# ~/.config/theme/palette.toml via `theme-apply`), so switching themes via
+# Super+Shift+T automatically recolours this output.
+R=$'\033[0m'
+BOLD=$'\033[1m'
+C_DIM=$'\033[90m'        # bright_black  (tree lines & muted punctuation)
+C_LOGO=$'\033[34m'       # blue          (Fedora swirl)
+C_LOGO_HI=$'\033[97m'    # bright_white  (Fedora 'f' monogram)
+C_HEAD=$'\033[96m'       # bright_cyan   (Sys-Info heading)
+C_ICON=$'\033[36m'       # cyan          (row icons)
+C_KEY=$'\033[92m'        # bright_green  (field labels)
+C_VAL=$'\033[37m'        # white         (values)
+
+# Distro
+distro="Fedora Linux"
+if [[ -r /etc/os-release ]]; then
+    while IFS='=' read -r k v; do
+        if [[ "$k" == "PRETTY_NAME" ]]; then
+            distro="${v%\"}"
+            distro="${distro#\"}"
+            break
+        fi
+    done < /etc/os-release
+fi
+
+# Kernel
+read -r _ _ kernel _ < /proc/version
+kernel="Linux ${kernel}"
+
+# CPU
+cpu=""
+if [[ -r /proc/cpuinfo ]]; then
+    while IFS=':' read -r k v; do
+        if [[ "$k" == model\ name* ]]; then
+            cpu="${v# }"
+            cpu="${cpu%%@*}"
+            cpu="${cpu% }"
+            break
+        fi
+    done < /proc/cpuinfo
+fi
+[[ -z "$cpu" ]] && cpu=$(uname -m)
+
+# GPU (cached per boot so new terminal tabs never wait on lspci)
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}"
+gpu_cache="$cache_dir/sysinfo-gpu"
+boot_id=""
+[[ -r /proc/sys/kernel/random/boot_id ]] && read -r boot_id < /proc/sys/kernel/random/boot_id
+
+gpu=""
+if [[ -r "$gpu_cache" ]]; then
+    IFS=$'\t' read -r cached_boot cached_gpu < "$gpu_cache" || true
+    [[ "$cached_boot" == "$boot_id" ]] && gpu="$cached_gpu"
+fi
+
+if [[ -z "$gpu" ]] && command -v lspci >/dev/null 2>&1; then
+    gpu=$(lspci -mm 2>/dev/null | awk -F'"' '
+        /VGA compatible controller|3D controller|Display controller/ {
+            vendor=$4; dev=$6
+            gsub(/Advanced Micro Devices, Inc\. \[AMD\/ATI\]/, "AMD/ATI", vendor)
+            gsub(/NVIDIA Corporation/, "NVIDIA", vendor)
+            gsub(/Intel Corporation/, "Intel", vendor)
+            gsub(/ \[.*\]/, "", dev)
+            if (vendor != "" && dev != "") {
+                print vendor " " dev
+                exit
+            }
+        }')
+    if [[ -n "$gpu" ]]; then
+        mkdir -p "$cache_dir"
+        printf '%s\t%s\n' "$boot_id" "$gpu" > "$gpu_cache" 2>/dev/null || true
+    fi
+fi
+[[ -z "$gpu" ]] && gpu="Integrated Graphics"
+
+# Uptime
+uptime_str="0m"
+if [[ -r /proc/uptime ]]; then
+    read -r up_sec _ < /proc/uptime
+    up_sec="${up_sec%%.*}"
+    days=$((up_sec / 86400))
+    hours=$(((up_sec % 86400) / 3600))
+    mins=$(((up_sec % 3600) / 60))
+    parts=()
+    (( days > 0 )) && parts+=("${days}d")
+    (( hours > 0 )) && parts+=("${hours}h")
+    parts+=("${mins}m")
+    uptime_str="${parts[*]}"
+fi
+
+# Shell
+shell_name="${SHELL##*/}"
+shell_ver=""
+case "$shell_name" in
+    zsh)  shell_ver="${ZSH_VERSION:-$(zsh --version 2>/dev/null | awk '{print $2}')}" ;;
+    bash) shell_ver="${BASH_VERSION%%(*}" ;;
+esac
+shell_disp="${shell_name}${shell_ver:+ $shell_ver}"
+
+# Colour palette dots (8 terminal colours)
+dots=""
+for c in 90 31 32 33 34 35 36 37; do
+    dots+=$'\033['"${c}"$'m● '"${R}"
+done
+
+# Authentic Fedora ASCII logo (every row padded to exactly 39 visible columns)
+logo=(
+    "${C_LOGO}             .',;::::;,'.              ${R}"
+    "${C_LOGO}         .';:cccccccccccc:;,.          ${R}"
+    "${C_LOGO}      .;cccccccccccccccccccccc;.       ${R}"
+    "${C_LOGO}    .:cccccccccccccccccccccccccc:.     ${R}"
+    "${C_LOGO}  .;ccccccccccccc;${C_LOGO_HI}.:dddl:.${C_LOGO};ccccccc;.   ${R}"
+    "${C_LOGO} .:ccccccccccccc;${C_LOGO_HI}OWMKOOXMWd${C_LOGO};ccccccc:.  ${R}"
+    "${C_LOGO}.:ccccccccccccc;${C_LOGO_HI}KMMc${C_LOGO};cc;${C_LOGO_HI}xMMc${C_LOGO}:ccccccc:. ${R}"
+    "${C_LOGO},cccccccccccccc;${C_LOGO_HI}MMM.${C_LOGO};cc;;${C_LOGO_HI}WW:${C_LOGO}:cccccccc, ${R}"
+    "${C_LOGO}:cccccccccccccc;${C_LOGO_HI}MMM.${C_LOGO};cccccccccccccccc: ${R}"
+    "${C_LOGO}:ccccccc;${C_LOGO_HI}oxOOOo${C_LOGO};${C_LOGO_HI}MMM0OOk.${C_LOGO};cccccccccccc: ${R}"
+    "${C_LOGO}cccccc:${C_LOGO_HI}0MMKxdd:${C_LOGO};${C_LOGO_HI}MMMkddc.${C_LOGO};cccccccccccc; ${R}"
+    "${C_LOGO}ccccc:${C_LOGO_HI}XM0'${C_LOGO};cccc;${C_LOGO_HI}MMM.${C_LOGO};cccccccccccccccc' ${R}"
+    "${C_LOGO}ccccc;${C_LOGO_HI}MMo${C_LOGO};ccccc;${C_LOGO_HI}MMW.${C_LOGO};ccccccccccccccc;  ${R}"
+    "${C_LOGO}ccccc;${C_LOGO_HI}0MNc${C_LOGO}.ccc.${C_LOGO_HI}xMMd${C_LOGO}:ccccccccccccccc;   ${R}"
+    "${C_LOGO}cccccc;${C_LOGO_HI}dNMWXXXWM0:${C_LOGO}:cccccccccccccc:,    ${R}"
+    "${C_LOGO}cccccccc;${C_LOGO_HI}.:odl:.${C_LOGO};cccccccccccccc:,.     ${R}"
+    "${C_LOGO}:cccccccccccccccccccccccccccc:'.       ${R}"
+    "${C_LOGO}.:cccccccccccccccccccccc:;,..          ${R}"
+    "${C_LOGO}  '::cccccccccccccc::;,.               ${R}"
+)
+
+info=(
+    ""
+    ""
+    ""
+    ""
+    ""
+    "${BOLD}${C_HEAD}ⓘ Sys-Info${R}"
+    "${C_DIM}├${R} ${C_ICON}${R} ${C_KEY}Distro${R}  ${C_DIM}:${R} ${C_VAL}${distro}${R}"
+    "${C_DIM}├${R} ${C_ICON}${R} ${C_KEY}Kernel${R}  ${C_DIM}:${R} ${C_VAL}${kernel}${R}"
+    "${C_DIM}├${R} ${C_ICON}${R} ${C_KEY}CPU${R}     ${C_DIM}:${R} ${C_VAL}${cpu}${R}"
+    "${C_DIM}├${R} ${C_ICON}󰢮${R} ${C_KEY}GPU${R}     ${C_DIM}:${R} ${C_VAL}${gpu}${R}"
+    "${C_DIM}├${R} ${C_ICON}󰔟${R} ${C_KEY}Up Time${R} ${C_DIM}:${R} ${C_VAL}${uptime_str}${R}"
+    "${C_DIM}└${R} ${C_ICON}#${R} ${C_KEY}SHELL${R}   ${C_DIM}:${R} ${C_VAL}${shell_disp}${R}"
+    "  ${dots}"
+    ""
+    ""
+    ""
+    ""
+    ""
+    ""
+)
+
+printf '\n'
+for i in "${!logo[@]}"; do
+    printf '  %s  %s\n' "${logo[$i]}" "${info[$i]}"
+done
+printf '\n'

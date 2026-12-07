@@ -269,6 +269,22 @@ def r_swaync(t: Theme, dry: bool) -> None:
 """, dry)
 
 
+def r_launcher(t: Theme, dry: bool) -> None:
+    """GTK4 @define-color palette for the Super+Space two-pane app launcher."""
+    write(CFG / "hypr/launcher-colors.css", f"""/* {BANNER} */
+/* Theme: {t.name} */
+{_css_vars(t)}
+@define-color launcher_bg {t.css_rgba('bg_deep', 0.96)};
+@define-color launcher_list_bg {t.css_rgba('bg_deep', 0.96)};
+@define-color launcher_border {t.css_rgba('accent', 0.65)};
+@define-color launcher_search_bg {t.css_rgba('bg_deep', 0.94)};
+@define-color launcher_search_border {t.css_rgba('outline', 0.70)};
+@define-color launcher_hover {t.css_rgba('bg_selected', 0.45)};
+@define-color launcher_selected {t.hex('bg_selected')};
+@define-color launcher_selected_fg {t.hex('fg')};
+""", dry)
+
+
 def r_fuzzel(t: Theme, dry: bool) -> None:
     """fuzzel include files carry their own section scope."""
     write(CFG / "fuzzel/colors.ini", f"""# {BANNER}
@@ -1212,7 +1228,7 @@ def main() -> None:
         sys.exit(1 if missing else 0)
 
     for fn in (r_hyprland, r_hyprlock, r_waybar, r_swaync,
-               r_fuzzel, r_kitty, r_wezterm, r_wallpaper,
+               r_fuzzel, r_launcher, r_kitty, r_wezterm, r_wallpaper,
                r_gtk, r_kde, r_kdeglobals, r_icons,
                r_starship, r_shell_colors, r_bat, r_zellij, r_btop):
         fn(t, args.dry_run)

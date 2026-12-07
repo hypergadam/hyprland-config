@@ -22,7 +22,11 @@ hyprctl binds -j | jq -r '
         // (sub("^XF86"; "") );
     .[]
     | select(.key | startswith("switch:") | not)
-    | ((.modmask | floor | mods) + [.key | keyname] | join("+")) as $combo
+    | ({ "87": "KP_1", "88": "KP_2", "89": "KP_3",
+         "83": "KP_4", "84": "KP_5", "85": "KP_6",
+         "79": "KP_7", "80": "KP_8", "81": "KP_9",
+         "90": "KP_0" }[(.keycode | tostring)] // ("code:" + (.keycode | tostring))) as $kp
+    | ((.modmask | floor | mods) + [if .key != "" then (.key | keyname) else $kp end] | join("+")) as $combo
     | "\($combo)\t\(if .description != "" then .description else .dispatcher end)"
 ' | sort -t "$(printf '\t')" -k1,1 |
     awk -F '\t' '{ printf "%-24s %s\n", $1, $2 }' |
