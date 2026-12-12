@@ -307,6 +307,11 @@
     "group/workspaces": {
       "orientation": "horizontal",
       "modules": [
+        "custom/laptop-workspace1",
+        "custom/laptop-workspace2",
+        "custom/laptop-workspace3",
+        "custom/laptop-workspace4",
+        "custom/laptop-workspace5",
         "custom/workspace6",
         "custom/workspace7",
         "custom/workspace8",
@@ -516,6 +521,41 @@
       "tooltip-format": "CPU temperature (AMD Tctl): {temperatureC}°C",
       "warning-threshold": 80,
       "critical-threshold": 95
+    },
+    "custom/laptop-workspace1": {
+      "exec": "cat \"${XDG_STATE_HOME:-$HOME/.local/state}/hypr-panel/workspaces/laptop-1.json\" 2>/dev/null || printf '%s\\n' '{\"text\": \"\"}'",
+      "return-type": "json",
+      "hide-empty-text": true,
+      "signal": 8,
+      "on-click": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"1\" }))'"
+    },
+    "custom/laptop-workspace2": {
+      "exec": "cat \"${XDG_STATE_HOME:-$HOME/.local/state}/hypr-panel/workspaces/laptop-2.json\" 2>/dev/null || printf '%s\\n' '{\"text\": \"\"}'",
+      "return-type": "json",
+      "hide-empty-text": true,
+      "signal": 8,
+      "on-click": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"2\" }))'"
+    },
+    "custom/laptop-workspace3": {
+      "exec": "cat \"${XDG_STATE_HOME:-$HOME/.local/state}/hypr-panel/workspaces/laptop-3.json\" 2>/dev/null || printf '%s\\n' '{\"text\": \"\"}'",
+      "return-type": "json",
+      "hide-empty-text": true,
+      "signal": 8,
+      "on-click": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"3\" }))'"
+    },
+    "custom/laptop-workspace4": {
+      "exec": "cat \"${XDG_STATE_HOME:-$HOME/.local/state}/hypr-panel/workspaces/laptop-4.json\" 2>/dev/null || printf '%s\\n' '{\"text\": \"\"}'",
+      "return-type": "json",
+      "hide-empty-text": true,
+      "signal": 8,
+      "on-click": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"4\" }))'"
+    },
+    "custom/laptop-workspace5": {
+      "exec": "cat \"${XDG_STATE_HOME:-$HOME/.local/state}/hypr-panel/workspaces/laptop-5.json\" 2>/dev/null || printf '%s\\n' '{\"text\": \"\"}'",
+      "return-type": "json",
+      "hide-empty-text": true,
+      "signal": 8,
+      "on-click": "hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"5\" }))'"
     },
     "custom/workspace6": {
       "exec": "cat \"${XDG_STATE_HOME:-$HOME/.local/state}/hypr-panel/workspaces/6.json\" 2>/dev/null || printf '%s\\n' '{\"text\": \"6\", \"class\": [\"workspace-button\"]}'",

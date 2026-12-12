@@ -17,6 +17,40 @@ def ipc_path(name):
     return Path(os.environ["XDG_RUNTIME_DIR"]) / "hypr" / os.environ["HYPRLAND_INSTANCE_SIGNATURE"] / name
 
 
+def write_json(path, value):
+    temporary = path.parent / f".{path.name}.{os.getpid()}.tmp"
+    temporary.write_text(json.dumps(value) + "\n")
+    temporary.replace(path)
+
+
+def build_workspace_payloads(monitors):
+    active_monitors = [
+        m for m in monitors
+        if not m.get("disabled", False) and m.get("dpmsStatus", True)
+    ]
+    visible = {m["activeWorkspace"]["id"] for m in active_monitors}
+    focused = {m["activeWorkspace"]["id"] for m in active_monitors if m.get("focused")}
+    external_active = any(m.get("name") != "eDP-1" for m in active_monitors)
+
+    payloads = {}
+    for workspace in range(1, 11):
+        classes = ["workspace-button"]
+        if workspace in visible:
+            classes.append("active")
+        if workspace in focused:
+            classes.append("focused")
+        value = {
+            "text": str(workspace),
+            "class": classes,
+            "tooltip": f"Switch to workspace {workspace}",
+        }
+        payloads[f"{workspace}.json"] = value
+        if workspace <= 5:
+            # Show workspaces 1-5 on the laptop bar when no external monitor is active.
+            payloads[f"laptop-{workspace}.json"] = {"text": ""} if external_active else value
+    return payloads
+
+
 def refresh(notify=True):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
         connection.settimeout(5)
@@ -26,20 +60,9 @@ def refresh(notify=True):
         while data := connection.recv(65536):
             chunks.append(data)
     monitors = json.loads(b"".join(chunks))
-    visible = {m["activeWorkspace"]["id"] for m in monitors}
-    focused = {m["activeWorkspace"]["id"] for m in monitors if m["focused"]}
     STATE.mkdir(parents=True, exist_ok=True)
-    for workspace in range(1, 11):
-        classes = ["workspace-button"]
-        if workspace in visible:
-            classes.append("active")
-        if workspace in focused:
-            classes.append("focused")
-        value = {"text": str(workspace), "class": classes,
-                 "tooltip": f"Switch to workspace {workspace}"}
-        temporary = STATE / f".{workspace}.{os.getpid()}.tmp"
-        temporary.write_text(json.dumps(value) + "\n")
-        temporary.replace(STATE / f"{workspace}.json")
+    for filename, value in build_workspace_payloads(monitors).items():
+        write_json(STATE / filename, value)
     if notify:
         # A real-time signal terminates Waybar before its handler is installed.
         # Startup already publishes the initial state, so only notify ready bars.
@@ -79,7 +102,10 @@ def main():
                         for event in stream:
                             if event.partition(">>")[0] in {
                                 "workspace", "workspacev2", "focusedmon", "focusedmonv2",
-                                "moveworkspace", "moveworkspacev2", "monitoradded", "monitorremoved",
+                                "moveworkspace", "moveworkspacev2",
+                                "monitoradded", "monitoraddedv2",
+                                "monitorremoved", "monitorremovedv2",
+                                "configreloaded",
                             }:
                                 try:
                                     refresh()
