@@ -53,7 +53,7 @@
       "orientation": "horizontal",
       "modules": [
         "custom/backlight",
-        "wireplumber"
+        "pulseaudio"
       ]
     },
     "group/connectivity": {
@@ -88,27 +88,51 @@
       "format": "󰍛 {percentage}%",
       "tooltip-format": "{used:.1f} / {total:.1f} GiB used"
     },
-    "wireplumber": {
+    "pulseaudio": {
       "format": "{icon} {volume}%",
-      "format-icons": [
-        "󰕿",
-        "󰖀",
-        "󰕾"
-      ],
-      "format-muted": "󰝟",
+      "format-bluetooth": "{icon} {volume}%",
+      "format-bluetooth-muted": "󰝟 {volume}%",
+      "format-muted": "󰝟 {volume}%",
+      "format-icons": {
+        "headphone": "󰋋",
+        "hands-free": "󰋋",
+        "headset": "󰋋",
+        "default": [
+          "󰕿",
+          "󰖀",
+          "󰕾"
+        ]
+      },
       "scroll-step": 5,
       "max-volume": 100,
       "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
       "on-click-right": "kcmshell6 kcm_pulseaudio",
-      "tooltip-format": "{node_name}\nScroll: volume · Click: mute · Right-click: sound settings"
+      "tooltip-format": "{desc}\nVolume: {volume}%\nScroll: volume · Click: mute · Right-click: sound settings"
     },
     "clock": {
       "format": "󰥔 {:%H:%M   󰃭 %a %d %b}",
-      "tooltip-format": "{:%A, %d %B %Y}\n{calendar}",
+      "tooltip-format": "<big>{:%A, %d %B %Y}</big>\n\n<tt><small>{calendar}</small></tt>\n<span alpha='65%'><small>Scroll: month · Click: year/month · Right-click: today</small></span>",
+      "smooth-scrolling-threshold": 1,
       "calendar": {
         "mode": "month",
+        "mode-mon-col": 3,
         "weeks-pos": "right",
-        "on-scroll": 1
+        "iso8601": true,
+        "on-scroll": 1,
+        "format": {
+          "months": "<span color='#C6E78E'><b>{}</b></span>",
+          "days": "<span>{}</span>",
+          "weeks": "<span alpha='55%'>W{:%V}</span>",
+          "weekdays": "<span color='#3E9E8E'><b>{}</b></span>",
+          "today": "<span color='#001011' background='#C6E78E'><b>{}</b></span>"
+        }
+      },
+      "actions": {
+        "on-click": "mode",
+        "on-click-right": "shift_reset",
+        "on-click-middle": "shift_reset",
+        "on-scroll-up": "shift_up",
+        "on-scroll-down": "shift_down"
       }
     },
     "network": {
@@ -302,7 +326,7 @@
       "orientation": "horizontal",
       "modules": [
         "backlight",
-        "wireplumber"
+        "pulseaudio"
       ]
     },
     "group/connectivity": {
@@ -337,27 +361,51 @@
       "format": "󰍛 {percentage}%",
       "tooltip-format": "{used:.1f} / {total:.1f} GiB used"
     },
-    "wireplumber": {
+    "pulseaudio": {
       "format": "{icon} {volume}%",
-      "format-icons": [
-        "󰕿",
-        "󰖀",
-        "󰕾"
-      ],
-      "format-muted": "󰝟",
+      "format-bluetooth": "{icon} {volume}%",
+      "format-bluetooth-muted": "󰝟 {volume}%",
+      "format-muted": "󰝟 {volume}%",
+      "format-icons": {
+        "headphone": "󰋋",
+        "hands-free": "󰋋",
+        "headset": "󰋋",
+        "default": [
+          "󰕿",
+          "󰖀",
+          "󰕾"
+        ]
+      },
       "scroll-step": 5,
       "max-volume": 100,
       "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
       "on-click-right": "kcmshell6 kcm_pulseaudio",
-      "tooltip-format": "{node_name}\nScroll: volume · Click: mute · Right-click: sound settings"
+      "tooltip-format": "{desc}\nVolume: {volume}%\nScroll: volume · Click: mute · Right-click: sound settings"
     },
     "clock": {
       "format": "󰥔 {:%H:%M   󰃭 %a %d %b}",
-      "tooltip-format": "{:%A, %d %B %Y}\n{calendar}",
+      "tooltip-format": "<big>{:%A, %d %B %Y}</big>\n\n<tt><small>{calendar}</small></tt>\n<span alpha='65%'><small>Scroll: month · Click: year/month · Right-click: today</small></span>",
+      "smooth-scrolling-threshold": 1,
       "calendar": {
         "mode": "month",
+        "mode-mon-col": 3,
         "weeks-pos": "right",
-        "on-scroll": 1
+        "iso8601": true,
+        "on-scroll": 1,
+        "format": {
+          "months": "<span color='#C6E78E'><b>{}</b></span>",
+          "days": "<span>{}</span>",
+          "weeks": "<span alpha='55%'>W{:%V}</span>",
+          "weekdays": "<span color='#3E9E8E'><b>{}</b></span>",
+          "today": "<span color='#001011' background='#C6E78E'><b>{}</b></span>"
+        }
+      },
+      "actions": {
+        "on-click": "mode",
+        "on-click-right": "shift_reset",
+        "on-click-middle": "shift_reset",
+        "on-scroll-up": "shift_up",
+        "on-scroll-down": "shift_down"
       }
     },
     "network": {
